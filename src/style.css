@@ -94,7 +94,8 @@ h2 { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 700; }
 
 .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; padding: 40px 20px; }
 .h1sub { display: block; font-size: .36em; font-weight: 400; margin-top: .15em; letter-spacing: .04em; }
-.by { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 0; max-width: none; opacity: .55; color: var(--text); text-decoration: none; font: 500 1rem var(--body); }
+/* far enough under the title that the searchlight on this line does not light the subtitle too (see Spotlight.vue) */
+.by { display: inline-flex; align-items: center; gap: 10px; margin: clamp(10px, 8vw - 28px, 44px) 0 0; max-width: none; opacity: .55; color: var(--text); text-decoration: none; font: 500 1rem var(--body); }
 .by > span:first-child { text-wrap: balance; text-align: right; }
 .by a:hover, .pby a:hover { opacity: .75; }
 .by img { display: block; height: 22px; width: auto; } .by img.bs { height: 28px; }
@@ -497,26 +498,20 @@ table.lam td.both { text-align: center; font-weight: 700; }
   clip-path: polygon(4.00px 0.00px, 27.49px 0.00px, 27.49px 18.60px, 26.51px 19.57px, 25.04px 21.04px, 20.15px 21.04px, 20.15px 22.27px, 18.68px 22.27px, 18.68px 22.76px, 18.19px 22.76px, 18.19px 23.24px, 17.21px 23.24px, 17.21px 23.73px, 16.23px 23.73px, 16.23px 24.22px, 15.74px 24.22px, 15.74px 24.71px, 15.26px 24.71px, 15.26px 25.20px, 14.28px 25.20px, 14.28px 25.69px, 13.54px 25.69px, 13.54px 26.23px, 10.36px 26.23px, 10.36px 25.94px, 9.38px 25.94px, 9.38px 24.96px, 8.89px 24.96px, 8.89px 24.47px, 8.40px 24.47px, 8.40px 23.49px, 7.91px 23.49px, 7.91px 22.51px, 7.43px 22.51px, 7.43px 21.04px, 6.94px 21.04px, 6.94px 18.60px, 5.96px 18.60px, 4.98px 17.62px, 4.00px 16.64px); } /* the head, turned to face the line */
 .bubble.tail::before, .bubble.tail::after { content: ''; position: absolute; top: 100%; right: var(--tail, 50%); translate: 50% 0; border: solid transparent; border-width: 6px 6px 0; border-top-color: var(--bubble-border); }
 .bubble.tail::after { border-width: 5px 5px 0; border-top-color: var(--bubble-bg); margin-top: -1px; }
-/* The guide floats in the bottom right corner of every page, over the content. Its lines pile up over its head. */
-.guide { position: fixed; right: 14px; bottom: 10px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+/* The guide stands in the middle of the window, over the content, with its lines centred over it. Anchored by its feet, so it does not move as they pile up. */
+.guide { position: fixed; left: 50%; bottom: calc(50% - 76px); transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .guide > * { pointer-events: auto; }
-/* On a wide window it keeps one place however big the screen is: at the card's right edge, its feet never more than 800px from the top. On a phone it keeps the corner. */
-@media (min-width: 561px) { .guide:not(.center) { right: calc(max(20px, (100% - 880px) / 2) + 14px); bottom: max(10px, 100% - 800px); } }
-.guide .says { position: relative; display: flex; flex-direction: column; align-items: flex-end; margin: 0 14px 44px 0; --tail: 16px; }
+.guide .says { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0 0 44px; }
 /* As in Habbo: the lines are a little above the head, not on it, the point straight over the speaker. A new line is simply there, in the lowest place;
-   the earlier ones slide up to make room first. At the right of the page the pile is held at the edge, with the point at its right end. */
+   the earlier ones slide up to make room first. */
 .chat-move { transition: transform .15s linear; } .chat-enter-active { transition: opacity 0s .15s; } .chat-enter-from { opacity: 0; } .says > .chat-leave-active { display: none; }
 .guide .body { position: relative; width: 47px; height: 132px; }
 .guide .avatar { display: block; position: relative; width: 47px; height: 132px; }
 .avatar img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0; } .avatar img.on { opacity: 1; }
 .avatar .head { position: absolute; left: 0; top: 0; width: 47px; height: 132px; clip-path: inset(-2px 0 82px 0); } /* the picture down to the chin */
 .avatar .head.up { translate: 0 -1px; }
-.pop-enter-active, .pop-leave-active { transition: opacity .18s, translate .18s; } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 6px; }
-/* The opening chat: the page is cleared and the character stands in the middle of the window. */
-.card.waiting, .pager.waiting { visibility: hidden; }
-/* Centred: the character in the middle of the window, its lines centred over it. Anchored by its feet, so it does not move as lines pile up. */
-.guide.center { right: auto; left: 50%; bottom: calc(50% - 76px); transform: translateX(-50%); align-items: center; }
-.guide.center .says { align-items: center; margin-right: 0; --tail: 50%; } /* each line centred over the character */
+/* the character comes and goes in hard steps of a tenth of a second, like the opening */
+.pop-enter-active, .pop-leave-active { transition: opacity .3s steps(3), translate .3s steps(3); } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 9px; }
 /* The "..." bubble is the Habbo sprite itself (22 by 18 pixels), mirrored because the character faces left: it sits beside the head, its tail down towards the face. */
 .guide .typing { position: absolute; right: 49px; bottom: 92px; width: 33px; height: 27px; image-rendering: pixelated; }
 
@@ -528,6 +523,9 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .theme svg { width: 28px; height: 28px; display: block; }
 .theme:hover { background: var(--hover); }
 .theme:active { transform: translateY(4px); }
+/* for a finger: the icon stays small, but a tap beside it counts too. On the home screen, where any other tap starts, it reaches the window's corner. */
+.theme { position: relative; }
+@media (pointer: coarse) { .theme::after { content: ""; position: absolute; inset: -8px; } .hero .theme::after { inset: -16px -16px -36px -36px; } }
 /* the title and its subtitle, on the home screen and in the page header, are in Press Start 2P. Its letters are a full
    em wide, so the subtitle is set at a quarter of the title's size: 28 letters then span exactly the 7 of SHRINCS. */
 h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400; }
@@ -538,12 +536,15 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .top .ttl span { font-size: clamp(.5rem, 1.6vw, .68rem); }
 /* Press Start 2P draws its letters in the top 7/8 of the line, so both are nudged down to sit on the header's middle line */
 .top .ttl b { transform: translateY(.068em); } .top .ttl span { transform: translateY(.04em); }
+/* opening the site: the cover over the home screen, with the searchlight's hole in it */
+.hero.searching .press { visibility: hidden; animation: none; } /* it comes up once the light is on */
+.spot { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 95; cursor: default; }
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
 .cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #08141f; opacity: 0; } /* dark in both themes */
-/* after the opening lines in the middle of the screen, the character is gone at once and the page is there: no fade */
-.guide.center.pop-leave-active { transition: none; }
-/* lights off: the page behind the character goes dark while it speaks from the corner. It sits just under the character and lets clicks through. */
+/* for the opening lines the character is there at once, and gone at once when the page comes: no fade */
+.guide.opening.pop-enter-active, .guide.opening.pop-leave-active { transition: none; }
+/* lights off: the page behind the character goes dark while it speaks. It sits just under the character and lets clicks through. */
 .lights { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, .72); pointer-events: none; }
 /* a sentence that stays in one piece: if it does not fit on the current line, all of it moves to the next */
 .keep { display: inline-block; }
@@ -665,10 +666,11 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .hexline .digs { display: inline-block; transform-origin: left center; }
 @keyframes litup { 50% { transform: scale(1.06); color: var(--primary); } }
 @media (prefers-reduced-motion: no-preference) { .hexline .digs.lit { animation: litup 1.1s ease-in-out; } }
-/* home, on a phone: the "powered by" line is smaller */
-@media (max-width: 560px) {
-  .by { font-size: .75rem; line-height: 1.35; gap: 7px; }
-  .by img { height: 15px; } .by img.bs { height: 19px; }
+/* home, on a phone or a small tablet: the credit line gets smaller to stay in one row */
+@media (max-width: 700px) {
+  .by { font-size: min(.88rem, (100vw - 24px) / 33); gap: .57em; width: max-content; } /* all on one line, as large as the window allows: the line is 33 times as long as its font size */
+  .by > span:first-child { text-wrap: nowrap; }
+  .by img { height: 1.07em; } .by img.bs { height: 1.35em; }
 }
 /* words circumscribed over more than one line: the boxes are drawn by the script, one per line (see steps.js) */
 .circ[data-split]::before, .circ[data-split]::after { display: none; }

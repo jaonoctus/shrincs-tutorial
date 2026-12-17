@@ -78,7 +78,7 @@ async function play(k, live) {
 </script>
 
 <template>
-  <StepPage id="numbers" title="Numbers" stage :hello="HELLO" :steps="STEPS" :prime="prime" :play="play">
+  <StepPage id="numbers" title="Numbers" opening :hello="HELLO" :steps="STEPS" :prime="prime" :play="play">
     <template v-for="st in STEPS" :key="st.k" #[st.k]>
       <div class="places strip rise" role="img" :aria-label="'The ' + BASE[st.k] + ' digits'">
         <span v-for="d in BASE[st.k]" :key="d" class="pl" :class="{ off: d > s[st.k].seen }"><i :class="{ one: d - 1 === cur(st.k) }">{{ (d - 1).toString(16) }}</i></span>

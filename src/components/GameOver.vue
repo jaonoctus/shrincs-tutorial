@@ -1,29 +1,23 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue'
 import { guide, retry, closed, IRIS } from '../guide.js'
+import { hole, reach } from '../iris.js'
 // The easter egg's ending, as old cartoons end: a black circle closes on the character, stops for a moment around its
 // face, and shuts. Then "Game over", with the one choice left. Retry: back to the first thing the character was saying.
 const first = ref(null), iris = ref(null), dark = ref(false) // dark: the circle has shut
-const BLOCK = 8, FACE = 58 // the size of the circle's square pixels, and its radius while it stops (less where the window's edge is nearer)
+const FACE = 58 // the circle's radius while it stops (less where the window's edge is nearer)
 const ease = t => 1 - (1 - t) ** 2
 async function close() {
   const c = iris.value, ctx = c?.getContext('2d'), head = document.querySelector('.guide .avatar')?.getBoundingClientRect()
   if (!ctx || !head || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const W = c.width = innerWidth, H = c.height = innerHeight, x = head.left + head.width / 2, y = head.top + head.height * .24
-  const far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y))
+  const far = reach(W, H, x, y)
   const face = Math.min(FACE, Math.max(32, W - x))
   const radius = t => t < .48 ? far + (face - far) * ease(t / .48) : t < .8 ? face : t < .92 ? face * (1 - (t - .8) / .12) : 0
   ctx.fillStyle = '#000'
   const t0 = performance.now()
   for (let t = 0; t < 1; t = (performance.now() - t0) / IRIS) {
-    const r = radius(t)
-    ctx.clearRect(0, 0, W, H)
-    // row by row, black on both sides of the circle; the rows and their ends sit on a grid of square pixels around its centre
-    for (let d = -Math.ceil(y / BLOCK); y + d * BLOCK < H; d++) {
-      const off = (d + .5) * BLOCK, half = Math.abs(off) < r ? Math.round(Math.sqrt(r * r - off * off) / BLOCK) * BLOCK : 0, top = Math.round(y + d * BLOCK)
-      if (!half) { ctx.fillRect(0, top, W, BLOCK); continue }
-      ctx.fillRect(0, top, Math.round(x - half), BLOCK); ctx.fillRect(Math.round(x + half), top, W, BLOCK)
-    }
+    ctx.fillRect(0, 0, W, H); hole(ctx, x, y, radius(t))
     await new Promise(requestAnimationFrame)
   }
 }

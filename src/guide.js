@@ -1,13 +1,13 @@
 import { reactive } from 'vue'
 import { nav } from './nav.js'
-// The guide: the author's character, floating in a corner of the page while it has something to say.
+// The guide: the author's character, standing in the middle of the window while it has something to say.
 // here: the character is on the page. typing: the small "..." bubble is in front of its mouth, before it speaks.
 // text: the line being said. lines: what it has said since it arrived, the newest last (they pile up over its head, as chat does in Habbo).
 // talking: the mouth is moving (only once the text is up).
 // over: the "Game Over" screen is up (the easter egg's ending).
 // greeted: the opening chat has been through once (while the page stays loaded).
-// center: it stands in the middle of the window, not in the corner. stage: the page is cleared for it (only header and footer stay).
-export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, center: false, stage: false, over: false })
+// opening: this is the opening chat, right after the start animation: the character is there, and gone, at once.
+export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, opening: false, over: false })
 let done = null, timers = [], n = 0
 // Expert mode moves through the lines by hand (see skip, back, reopen).
 let quick = false // the next line is up at once: the character does not stand alone first, and there is no "..."
@@ -27,13 +27,13 @@ const hold = text => 2000 + text.length * 75
 // Say a line. It stays for a while and then makes way by itself; there is nothing to press.
 // Resolves true when its time is up, false if something silenced it first.
 let saying = null // the line being said, or said last
-export function say(text, center = false) {
+export function say(text, opening = false) {
   if (nav.fast && nav.pass > 0) return Promise.resolve(true) // while a page is being skipped through, nothing is said
   // an animation cut short by hand stops at the next line that is said: it is up at once
   if (nav.fast) { nav.fast = false; nav.chain = false; quick = true }
   stop(); done?.(false); done = null; now = null; saying = text
   const fresh = !guide.here
-  if (fresh) guide.center = center // decided on arrival, and kept while it fades out
+  if (fresh) guide.opening = opening // decided on arrival, and kept while it fades out
   guide.here = true
   if (fresh) { guide.text = null; guide.lines = []; guide.talking = false }
   guide.typing = false
@@ -177,11 +177,11 @@ export function useAsides() {
 }
 // Several lines, one after another. from: the line to start at. reopen(from): the caller's way of starting this chat again
 // at a given line, with everything around it as it was (the page held back...); it makes the chat one that can be gone back into.
-export async function chat(lines, center = false, { from = 0, reopen } = {}) {
+export async function chat(lines, opening = false, { from = 0, reopen } = {}) {
   const me = run = { i: from }
   again = null
   while (me.i < lines.length) {
-    const r = await say(lines[me.i], center)
+    const r = await say(lines[me.i], opening)
     if (run !== me || r === false) { if (run === me) run = null; return false }
     if (r === 'again') continue // started over (the easter egg's Retry): me.i has been set
     if (r === 'back') me.i = Math.max(0, me.i - 1); else me.i++
