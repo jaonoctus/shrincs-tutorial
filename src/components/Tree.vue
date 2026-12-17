@@ -12,6 +12,7 @@ const props = defineProps({
   full: Boolean, // boxes show whole values, so an empty box reserves that width
   tiny: Boolean, // smaller still: dots, for a tree among many
   mini: Boolean, // small square nodes without text, for several trees side by side
+  way: { type: Object, default: null }, // { leaf, to }: a bright line from that leaf up to level `to`, drawn from the bottom. still: each piece at once
 })
 defineEmits(['pick'])
 const NH = props.tiny ? 8 : props.mini ? 16 : 26
@@ -30,13 +31,16 @@ const nodes = computed(() => props.lv.flatMap((row, l) => row.map((v, i) => {
 const edges = computed(() => props.lv.slice(0, -1).flatMap((row, l) => row.map((_, i) => ({
   k: l + '-' + i, x1: x(l, i), y1: y(l), x2: x(l + 1, i >> 1), y2: y(l + 1) + NH,
 }))))
+const wayEdges = computed(() => Array.from({ length: props.way?.to ?? 0 }, (_, l) => edges.value.find(e => e.k === l + '-' + (props.way.leaf >> l))))
+const d = e => `M${e.x1} ${e.y1}V${(e.y1 + e.y2) / 2}H${e.x2}V${e.y2}`
 </script>
 
 <template>
   <div class="tree" :class="{ mini, tiny }" :style="{ height: H + 'px' }">
     <svg :viewBox="`0 0 100 ${H}`" preserveAspectRatio="none" aria-hidden="true">
       <!-- square elbows, like the rest of the site's pixel lines: up from the child, across, up into the parent -->
-      <path v-for="e in edges" :key="e.k" :d="`M${e.x1} ${e.y1}V${(e.y1 + e.y2) / 2}H${e.x2}V${e.y2}`" />
+      <path v-for="e in edges" :key="e.k" :d="d(e)" />
+      <path v-for="(e, l) in wayEdges" :key="'w' + way.leaf + '-' + l" class="way" :style="{ '--l': way.still ? 0 : l }" :d="d(e)" />
     </svg>
     <span v-for="n in nodes" :key="n.l + '-' + n.i" class="tn" :class="[cls(n.l, n.i), { empty: n.t === null }]" :data-l="n.l" :data-i="n.i"
       :style="{ left: n.x + '%', top: n.y + 'px' }" @click="$emit('pick', n.l, n.i)"><template v-if="n.t !== null">{{ n.t }}</template><i v-else class="hold" aria-hidden="true">{{ n.hold }}</i></span>

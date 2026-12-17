@@ -16,10 +16,11 @@ The following files are **not** covered by either licence. They belong to their 
 
 | File | What it is |
 |---|---|
-| `src/assets/blockstream-dark.png`, `src/assets/blockstream-light.png` | Blockstream logo, a trademark of Blockstream |
+| `src/assets/blockstream-on-dark.svg`, `src/assets/blockstream-on-light.svg` | Blockstream logo, a trademark of Blockstream |
 | `src/assets/vinteum-dark.svg`, `src/assets/vinteum-light.svg` | Vinteum logo, a trademark of Vinteum |
 | `src/assets/author.png`, `src/assets/author-talk.png`, `src/assets/typing.png` | The guide character and its speech marker |
 | `src/assets/skull.webp` | The picture on the Game Over screen, from 8bitcn.com |
 | `src/assets/PressStart2P.woff2` | The Press Start 2P typeface, under the SIL Open Font License 1.1 |
+| `src/assets/Manrope.ttf`, `src/assets/JetBrainsMono.ttf` | The Manrope and JetBrains Mono typefaces, under the SIL Open Font License 1.1 (texts beside them). |
 
 Other typefaces are loaded from Google Fonts and are under their own licences.

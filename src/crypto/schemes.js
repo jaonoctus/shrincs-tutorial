@@ -171,7 +171,7 @@ export const slh = {
   },
 }
 
-/* ---------- 7. SHRINCS (toy: 8 stateful leaves, toy hypertree as fallback) ---------- */
+/* ---------- 7. SHRINCS (toy: 8 stateful leaves, toy hypertree for recovery signatures) ---------- */
 export const shrincs = {
   LEAVES: 8,
   keygen(seed) {
