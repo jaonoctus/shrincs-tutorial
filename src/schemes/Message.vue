@@ -14,7 +14,7 @@ import MsgInput from '../components/MsgInput.vue'
 
 const props = defineProps({ msg: String })
 
-// The first visit opens with a line from the character, in its corner. The message box is not on the page until it is over.
+// The first visit opens with a line from the character. The message box is not on the page until it is over.
 const hold = ref(!props.msg)
 let greeting = false
 async function greet() {

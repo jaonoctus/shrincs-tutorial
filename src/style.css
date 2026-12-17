@@ -498,14 +498,12 @@ table.lam td.both { text-align: center; font-weight: 700; }
   clip-path: polygon(4.00px 0.00px, 27.49px 0.00px, 27.49px 18.60px, 26.51px 19.57px, 25.04px 21.04px, 20.15px 21.04px, 20.15px 22.27px, 18.68px 22.27px, 18.68px 22.76px, 18.19px 22.76px, 18.19px 23.24px, 17.21px 23.24px, 17.21px 23.73px, 16.23px 23.73px, 16.23px 24.22px, 15.74px 24.22px, 15.74px 24.71px, 15.26px 24.71px, 15.26px 25.20px, 14.28px 25.20px, 14.28px 25.69px, 13.54px 25.69px, 13.54px 26.23px, 10.36px 26.23px, 10.36px 25.94px, 9.38px 25.94px, 9.38px 24.96px, 8.89px 24.96px, 8.89px 24.47px, 8.40px 24.47px, 8.40px 23.49px, 7.91px 23.49px, 7.91px 22.51px, 7.43px 22.51px, 7.43px 21.04px, 6.94px 21.04px, 6.94px 18.60px, 5.96px 18.60px, 4.98px 17.62px, 4.00px 16.64px); } /* the head, turned to face the line */
 .bubble.tail::before, .bubble.tail::after { content: ''; position: absolute; top: 100%; right: var(--tail, 50%); translate: 50% 0; border: solid transparent; border-width: 6px 6px 0; border-top-color: var(--bubble-border); }
 .bubble.tail::after { border-width: 5px 5px 0; border-top-color: var(--bubble-bg); margin-top: -1px; }
-/* The guide floats in the bottom right corner of every page, over the content. Its lines pile up over its head. */
-.guide { position: fixed; right: 14px; bottom: 10px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
+/* The guide stands in the middle of the window, over the content, with its lines centred over it. Anchored by its feet, so it does not move as they pile up. */
+.guide { position: fixed; left: 50%; bottom: calc(50% - 76px); transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .guide > * { pointer-events: auto; }
-/* On a wide window it keeps one place however big the screen is: at the card's right edge, its feet never more than 800px from the top. On a phone it keeps the corner. */
-@media (min-width: 561px) { .guide:not(.center) { right: calc(max(20px, (100% - 880px) / 2) + 14px); bottom: max(10px, 100% - 800px); } }
-.guide .says { position: relative; display: flex; flex-direction: column; align-items: flex-end; margin: 0 14px 44px 0; --tail: 16px; }
+.guide .says { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0 0 44px; }
 /* As in Habbo: the lines are a little above the head, not on it, the point straight over the speaker. A new line is simply there, in the lowest place;
-   the earlier ones slide up to make room first. At the right of the page the pile is held at the edge, with the point at its right end. */
+   the earlier ones slide up to make room first. */
 .chat-move { transition: transform .15s linear; } .chat-enter-active { transition: opacity 0s .15s; } .chat-enter-from { opacity: 0; } .says > .chat-leave-active { display: none; }
 .guide .body { position: relative; width: 47px; height: 132px; }
 .guide .avatar { display: block; position: relative; width: 47px; height: 132px; }
@@ -514,11 +512,6 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .avatar .head.up { translate: 0 -1px; }
 /* the character comes and goes in hard steps of a tenth of a second, like the opening */
 .pop-enter-active, .pop-leave-active { transition: opacity .3s steps(3), translate .3s steps(3); } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 9px; }
-/* The opening chat: the page is cleared and the character stands in the middle of the window. */
-.card.waiting, .pager.waiting { visibility: hidden; }
-/* Centred: the character in the middle of the window, its lines centred over it. Anchored by its feet, so it does not move as lines pile up. */
-.guide.center { right: auto; left: 50%; bottom: calc(50% - 76px); transform: translateX(-50%); align-items: center; }
-.guide.center .says { align-items: center; margin-right: 0; --tail: 50%; } /* each line centred over the character */
 /* The "..." bubble is the Habbo sprite itself (22 by 18 pixels), mirrored because the character faces left: it sits beside the head, its tail down towards the face. */
 .guide .typing { position: absolute; right: 49px; bottom: 92px; width: 33px; height: 27px; image-rendering: pixelated; }
 
@@ -549,9 +542,9 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
 .cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #08141f; opacity: 0; } /* dark in both themes */
-/* in the middle of the screen, for the opening lines, the character is there at once, and gone at once when the page comes: no fade */
-.guide.center.pop-enter-active, .guide.center.pop-leave-active { transition: none; }
-/* lights off: the page behind the character goes dark while it speaks from the corner. It sits just under the character and lets clicks through. */
+/* for the opening lines the character is there at once, and gone at once when the page comes: no fade */
+.guide.opening.pop-enter-active, .guide.opening.pop-leave-active { transition: none; }
+/* lights off: the page behind the character goes dark while it speaks. It sits just under the character and lets clicks through. */
 .lights { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, .72); pointer-events: none; }
 /* a sentence that stays in one piece: if it does not fit on the current line, all of it moves to the next */
 .keep { display: inline-block; }

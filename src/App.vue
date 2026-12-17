@@ -23,7 +23,6 @@ import ExpertToggle from './components/ExpertToggle.vue'
 import GameOver from './components/GameOver.vue'
 import { startTransition } from './transition.js'
 import Guide from './components/Guide.vue'
-import { guide } from './guide.js'
 import { freeScroll } from './scrolllock.js'
 import { finished, ended, GATED } from './progress.js'
 import { expert } from './nav.js'
@@ -124,7 +123,7 @@ provide('msg', msg)
       </KeepAlive>
     </Transition>
 
-    <div class="pager" :class="{ waiting: guide.stage }">
+    <div class="pager">
       <a v-if="at > 0" class="btn px" :href="link(PAGES[at - 1].id)">← {{ PAGES[at - 1].label }}</a>
       <a v-else class="btn px" href="#">← Home</a>
       <template v-if="at < PAGES.length - 1 && page.id !== END">

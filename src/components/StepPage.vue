@@ -8,8 +8,8 @@ import { finish } from '../progress.js'
 // A page of click-to-reveal steps. steps: [{ k, title, action, msg }]; a step with msg needs the message.
 // The body of each step is the slot named after its k. prime(k) and play(k, live) drive its animation.
 // hello: a line (or several) the character says the first time the page is arrived at, before the first step can be started.
-// stage: the page is cleared while it does, and the character stands in the middle (the opening of the whole walk).
-const props = defineProps({ id: String, n: [String, Number], title: String, steps: Array, prime: Function, play: Function, hello: [String, Array], stage: Boolean, last: { type: Boolean, default: true } })
+// opening: this is the opening of the whole walk, right after the start animation.
+const props = defineProps({ id: String, n: [String, Number], title: String, steps: Array, prime: Function, play: Function, hello: [String, Array], opening: Boolean, last: { type: Boolean, default: true } })
 const emit = defineEmits(['reset', 'before'])
 const msg = inject('msg')
 const keyOf = n => props.steps[n - 1]?.k
@@ -26,7 +26,7 @@ const hold = ref(false)
 let greeted = false
 onActivated(async () => {
   // not when the page is opened at a later part (#merkle/tree), and not once a step has been done
-  if (!props.hello || greeted || (props.stage && guide.greeted) || shown.value > 0 || location.hash.includes('/')) return
+  if (!props.hello || greeted || (props.opening && guide.greeted) || shown.value > 0 || location.hash.includes('/')) return
   greeted = true; hold.value = true
   await transitionDone()
   hello()
@@ -36,18 +36,17 @@ async function hello(from = 0) {
   if (from !== 0 && shown.value > 0) return
   hold.value = true
   const lines = [].concat(props.hello)
-  const ok = await chat(lines, props.stage, { from: from < 0 ? lines.length - 1 : 0, reopen: () => hello(-1) })
-  if (ok && props.stage) guide.greeted = true
-  else if (!ok && props.stage) greeted = false // left in the middle of the opening: it starts over on the way back
+  const ok = await chat(lines, props.opening, { from: from < 0 ? lines.length - 1 : 0, reopen: () => hello(-1) })
+  if (ok && props.opening) guide.greeted = true
+  else if (!ok && props.opening) greeted = false // left in the middle of the opening: it starts over on the way back
   hold.value = false
 }
-watch(hold, on => { if (props.stage) guide.stage = on })
-onDeactivated(() => { hush(); hold.value = false; if (props.stage) guide.stage = false }) // leaving a page silences whatever was being said
+onDeactivated(() => { hush(); hold.value = false }) // leaving a page silences whatever was being said
 defineExpose({ shown, ready, pipe, reveal, reset: resetSteps })
 </script>
 
 <template>
-  <section :id="id" class="card px" :class="{ waiting: hold && stage }">
+  <section :id="id" class="card px">
     <header class="card-h"><span v-if="n" class="num">{{ n }}</span><h2>{{ title }}</h2></header>
     <ol ref="pipe" class="pipe">
       <li v-for="(st, ix) in steps" :key="st.k" :class="state(ix + 1)">
