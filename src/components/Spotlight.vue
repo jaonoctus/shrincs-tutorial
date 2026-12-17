@@ -9,7 +9,7 @@ const emit = defineEmits(['done'])
 const canvas = ref(null)
 const TICK = 33, GRID = 4 // one step of the light, and the pixels it moves on
 const DARK = 300, STOP = 550, AIM = 700, OPEN = 1100, REST = 600 // empty at first; a stop on the way; the stop before the light opens; the opening; the wait for the rest
-const PACE = .95, READ = .65 // how fast it moves, in widths of the title a second, and along the line with the logos
+const PACE = .95, READ = .42 // how fast it moves, in widths of the title a second, and along the line with the logos
 let timer = 0
 const text = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect() } // the letters only, not the box they are in
 const around = (...b) => {

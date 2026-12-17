@@ -5,7 +5,7 @@
 // go on together, and so on up to the root. Only then, after a pause that is never the same, do the next two leaves start. What has been
 // lit stays in a lighter colour until then. A box lights up with a burst, as things
 // blow up in an 8-bit game: a few hard frames, from a core to a ragged ball to a ring of debris.
-// Then the first page comes up. `covered()` runs as soon as the screen is covered, so the page changes underneath.
+// Then the first page comes up. `finished()` runs when the last pulse is over and changes the page; the cover goes once it has.
 const FLASH = 420, OUT = 160, STEPS = 4, TICK = 100 // TICK: one frame. As in an 8-bit game there are few of them, and nothing moves or fades in between; the times below are in whole frames
 const FIRST = 400, JOIN = 200, RUN = 300, GLOW = 600 // the pulses: when the first one starts, how long after a box the one beside it lights up, how long their lines take to the box above, and how long a digit glows
 const RESTS = [600, 1700], LAST = 1300 // the pauses between the root and the next two leaves, in any order, and how long the tree stays after the last one
@@ -142,8 +142,8 @@ export const transitionDone = () => over
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
-export function startTransition(covered) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { covered(); return }
+export function startTransition(finished) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finished(); return }
   let free
   over = new Promise(r => { free = r })
   ;(async () => {
@@ -154,7 +154,7 @@ export function startTransition(covered) {
       document.querySelector('.press')?.classList.add('go')
       await sleep(FLASH)
       const ctx = canvas.getContext('2d')
-      if (!ctx) { covered(); return }
+      if (!ctx) return
       const W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2)
       canvas.width = Math.ceil(W * d); canvas.height = Math.ceil(H * d)
       ctx.setTransform(d, 0, 0, d, 0, 0)
@@ -162,10 +162,9 @@ export function startTransition(covered) {
       draw(0)
       document.body.appendChild(canvas)
       await canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OUT, easing: `steps(${STEPS}, end)`, fill: 'forwards' }).finished
-      covered()
       // the digits keep changing while the pulses run; once the last one has died away the page is simply there
       const t0 = performance.now()
       for (let t = 0; t < end; t = performance.now() - t0) { draw(t); await new Promise(requestAnimationFrame) }
-    } finally { canvas.remove(); free() }
+    } finally { await finished(); canvas.remove(); free() }
   })()
 }

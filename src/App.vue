@@ -56,7 +56,14 @@ let starting = false
 function begin() {
   if (starting) return
   starting = true
-  startTransition(() => { location.hash = 'numbers'; starting = false })
+  startTransition(async () => {
+    if (route.value === 'home') { // not if the address was changed meanwhile
+      const moved = new Promise(r => addEventListener('hashchange', r, { once: true }))
+      location.hash = 'numbers'
+      await moved; await nextTick()
+    }
+    starting = false
+  })
 }
 // The searchlight over the home screen, only when the site is opened there. The first key or click then only ends it.
 const intro = ref(route.value === 'home' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
