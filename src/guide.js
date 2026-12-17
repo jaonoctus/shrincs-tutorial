@@ -79,6 +79,7 @@ function hurried() {
   rage('Why so anxious? *bobba*', 'The hashes are not going anywhere.')
   return true
 }
+export const IRIS = 2700 // how long the circle takes to close on the character, its stop included
 let raging = false // it is already having its say: nothing more is added until the game is over
 function rage(...said) { // what it says, one line after the other; then the game is over
   if (raging) return
@@ -95,7 +96,7 @@ function rage(...said) { // what it says, one line after the other; then the gam
   const at = []; let t = 0
   for (const text of said) { at.push(t); t += 1500 + Math.max(0, text.length - 24) * 45 }
   const end = t + 1600
-  staying = Date.now() + end - 100
+  staying = Date.now() + end + IRIS + 1000 // it is still there while the circle closes on it (see GameOver.vue)
   // In the middle of a conversation, that is the end of it for now: nothing more is typed. The conversation stays
   // open behind the Game Over screen, so the page does not go on, and "Retry" starts it again from its first line.
   if (done) {
@@ -103,8 +104,10 @@ function rage(...said) { // what it says, one line after the other; then the gam
     egg = { d: done, r: run, text: saying }
   }
   said.forEach((text, i) => { if (i) setTimeout(() => add(text), at[i]); else add(text) })
-  setTimeout(() => { raging = false; guide.over = true; leave(true) }, end) // and then the game is over
+  setTimeout(() => { raging = false; guide.over = true }, end) // and then the game is over
 }
+// The circle has closed: the character goes, unseen.
+export const closed = () => leave(true)
 let egg = null // the conversation that was cut short by the easter egg
 // "Retry" on the Game Over screen: back to the first thing the character was saying.
 export function retry() {

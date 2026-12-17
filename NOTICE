@@ -12,8 +12,6 @@ The following files are not covered by either licence. They belong to their resp
   Vinteum logo, a trademark of Vinteum
 - src/assets/author.png, src/assets/author-talk.png, src/assets/typing.png
   The guide character and its speech marker
-- src/assets/skull.webp
-  The picture on the Game Over screen, from 8bitcn.com
 - src/assets/PressStart2P.woff2
   The Press Start 2P typeface, under the SIL Open Font License 1.1
 - src/assets/Manrope.ttf, src/assets/JetBrainsMono.ttf

@@ -593,24 +593,15 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .xp:hover { color: var(--text); }
 .xp i { width: 12px; height: 12px; border: 2px solid var(--rule); background: var(--inset); }
 .xp i.on { background: var(--primary); border-color: var(--primary); }
-/* Game Over: the whole window in the black of the skull picture's own background, with no box. Left: title and
-   question over the Retry button. Right: the skull (above the title on a narrow window). */
-.over { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: #000; }
-.overcard { display: flex; flex-direction: row; align-items: stretch; gap: 0; padding: 0; width: min(100%, 860px); }
-.overside { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 48px 32px; text-align: center; }
-.overside h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.1; white-space: nowrap; }
-/* the question and the button keep together, well below the title */
-.overside p { margin: 36px 0 0; color: var(--text-2); font: 400 .8rem var(--display); }
-.overside .btn { justify-content: center; }
-.overpic { flex: 1 1 0; position: relative; min-height: 280px; background: #000; }
-/* as in the reference's dark version: the picture is faint, darkened and without colour */
-.overpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .7; filter: brightness(.2) grayscale(1); }
+/* Game over: a black circle closes on the character (drawn on the canvas), then the title and the Retry button on plain black. */
+.over { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 48px; padding: 20px; }
+.over.dark { background: #000; }
+.over canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.over h2 { font: 400 clamp(1.5rem, 7vw, 3.4rem)/1.1 "Press Start 2P", var(--display); letter-spacing: .08em; white-space: nowrap; }
 /* always the dark theme, whatever the site is set to: the dark palette is set again on the screen itself */
 .over { color: var(--text); --page: #121e29; --surface: #25303a; --inset: #121e29; --raised: #36414a; --rule: #4d6278; --code: #000; --text: #fff; --text-2: #c5d0dd; --line: #000; --shade: #000; --accent: #77a5b7; --sec: #4d6278; --auth: #4d6278; --der: #466d86; --pub: #fff; --on-pub: #121e29; --v1: #4d6278; --v2: #33404b; --dim: #8a939c; --muted: #c5d0dd; --locked: #121e29; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd; --primary: #0066cd; --primary-hover: #1a78da; --hover: #4a5761; --ok: #0066cd; --rev: #77a5b7; --dark: #fff; --warn: #fff1a8; --bad: #c81e1e; --g1: #c5d0dd; --g2: #77a5b7; --g3: #0066cd; --g4: #466d86; --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400; --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; --px: 4px; --way: #0066cd; --edge: #5d7389; }
-/* on a phone the skull goes above the title */
-@media (max-width: 560px) { .overcard { flex-direction: column-reverse; } .overpic { flex: none; height: 240px; min-height: 0; } .overside { flex: none; padding: 24px 16px; } .overside p { margin-top: 16px; } }
 /* Retry has the focus when the screen opens, so Enter works; it is the only thing there, so no focus ring is drawn */
-.overside .btn:focus, .overside .btn:focus-visible { outline: none; }
+.over .btn:focus, .over .btn:focus-visible { outline: none; }
 /* the digest's boxes flip on hover but are not text to edit: the arrow stays an arrow over them */
 .bitgrid, .diggrid { cursor: default; }
 /* Indicate: grows to 1.2 and comes back, in one second, over whatever is next to it */
