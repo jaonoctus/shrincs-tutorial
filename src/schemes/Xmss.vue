@@ -187,7 +187,7 @@ const verText = (l, i, x) => {
   if (isSib(l, i)) return hex(x).slice(0, 4)
   return null
 }
-const verCls = (l, i) => (onPath(l, i) ? (l === 3 && (a.climb === null || a.ok) ? 'rev' : '') : isSib(l, i) ? 'sib' : '')
+const verCls = (l, i) => (onPath(l, i) ? (l === 3 && (a.climb === null || a.ok) ? 'rev' : l && (a.climb === null || l <= a.climb) ? 'calc' : '') : isSib(l, i) ? 'sib' : '')
 </script>
 
 <template>
@@ -216,7 +216,7 @@ const verCls = (l, i) => (onPath(l, i) ? (l === 3 && (a.climb === null || a.ok) 
     </template>
 
     <template #sign>
-      <Tree :lv="lv" :cls="signCls" @pick="(l, i) => l === 1 && talk.answer(i === ((IDX >> 1) ^ 1), i)" />
+      <Tree :lv="lv" :cls="signCls" :way="{ leaf: IDX, to: a.path === null ? 3 : Math.max(0, a.path), still: true }" @pick="(l, i) => l === 1 && talk.answer(i === ((IDX >> 1) ^ 1), i)" />
       <Talk v-if="a.path !== null" :wait="t.wait" :button="!t.quiz" @go="talk.go()">
         <template v-if="t.k === 'key'">Someone who only knows the root wants proof that the first leaf, <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]'">{{ hex(lv[0][IDX]).slice(0, 4) }}…</b>, is in the tree. Showing them every leaf would work, but there is a shorter way.</template>
         <template v-else-if="t.k === 'sib'">To get from that leaf to the root, they need the hash next to it, <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX ^ 1) + '&quot;]'">{{ hex(lv[0][IDX ^ 1]).slice(0, 4) }}…</b>.</template>
@@ -230,7 +230,7 @@ const verCls = (l, i) => (onPath(l, i) ? (l === 3 && (a.climb === null || a.ok) 
     </template>
 
     <template #verify>
-      <Tree :lv="lv" :text="verText" :cls="verCls" />
+      <Tree :lv="lv" :text="verText" :cls="verCls" :way="{ leaf: IDX, to: a.climb === null ? 3 : Math.max(0, a.climb), still: true }" />
       <p class="hexline">node above = <Call v-if="c.at === 'up'" :c="c" sep="|" /><span v-else class="upval">{{ c.tmp.up ?? (a.climb === null ? hex(kp.pk) : ' ') }}</span></p>
       <Talk v-if="a.climb !== null" :wait="t.wait" @go="talk.go()">
         <template v-if="t.k === 'leaf'">The checker has the root, the leaf <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]'">{{ hex(lv[0][IDX]).slice(0, 4) }}…</b>, and the 3 hashes of the proof. Nothing else.</template>

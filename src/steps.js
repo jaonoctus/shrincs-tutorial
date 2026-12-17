@@ -589,7 +589,8 @@ export function useTalk() {
   const handed = new Set() // the reader's turns the character has already announced
   return {
     t,
-    say(k) { t.k = k; if (k) point(k, () => true) },
+    // resolves once the sentence's values have been pointed out, for a caller that has to wait for that before moving a table
+    say(k) { t.k = k; return k ? point(k, () => true) : Promise.resolve(true) },
     // the "Gotcha" comes once the sentence's values have been pointed out
     async ask(k, live) { t.k = k; if (!await point(k, live)) return false; t.wait = true; bringUp('.pipe .gotcha .btn:not(.hid)'); await halt(r => { res = r }); t.wait = false; return live() },
     // the "Gotcha" for the sentence that is already up, once what it announced has been done
