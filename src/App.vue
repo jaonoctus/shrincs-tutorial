@@ -17,6 +17,7 @@ import logoOnLight from './assets/blockstream-on-light.svg'
 import vinteumOnDark from './assets/vinteum-light.svg'
 import vinteumOnLight from './assets/vinteum-dark.svg'
 import { theme } from './theme.js'
+import { guide } from './guide.js'
 import ThemeToggle from './components/ThemeToggle.vue'
 import Spotlight from './components/Spotlight.vue'
 import ExpertToggle from './components/ExpertToggle.vue'
@@ -123,7 +124,7 @@ provide('msg', msg)
       </KeepAlive>
     </Transition>
 
-    <div class="pager">
+    <div class="pager" :class="{ waiting: guide.stage }">
       <a v-if="at > 0" class="btn px" :href="link(PAGES[at - 1].id)">← {{ PAGES[at - 1].label }}</a>
       <a v-else class="btn px" href="#">← Home</a>
       <template v-if="at < PAGES.length - 1 && page.id !== END">

@@ -510,6 +510,8 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .avatar img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0; } .avatar img.on { opacity: 1; }
 .avatar .head { position: absolute; left: 0; top: 0; width: 47px; height: 132px; clip-path: inset(-2px 0 82px 0); } /* the picture down to the chin */
 .avatar .head.up { translate: 0 -1px; }
+/* The opening chat: the page is kept empty until it is over. */
+.card.waiting, .pager.waiting { visibility: hidden; }
 /* The "..." bubble is the Habbo sprite itself (22 by 18 pixels), mirrored because the character faces left: it sits beside the head, its tail down towards the face. */
 .guide .typing { position: absolute; right: 49px; bottom: 92px; width: 33px; height: 27px; image-rendering: pixelated; }
 

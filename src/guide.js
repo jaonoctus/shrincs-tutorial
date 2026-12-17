@@ -6,7 +6,8 @@ import { nav } from './nav.js'
 // talking: the mouth is moving (only once the text is up).
 // over: the "Game Over" screen is up (the easter egg's ending).
 // greeted: the opening chat has been through once (while the page stays loaded).
-export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, over: false })
+// stage: the opening chat is on, and the page is kept empty for it (only header and footer stay).
+export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, stage: false, over: false })
 let done = null, timers = [], n = 0
 // Expert mode moves through the lines by hand (see skip, back, reopen).
 let quick = false // the next line is up at once: the character does not stand alone first, and there is no "..."
