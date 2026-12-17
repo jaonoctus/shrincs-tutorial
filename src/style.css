@@ -511,7 +511,8 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .avatar img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0; } .avatar img.on { opacity: 1; }
 .avatar .head { position: absolute; left: 0; top: 0; width: 47px; height: 132px; clip-path: inset(-2px 0 82px 0); } /* the picture down to the chin */
 .avatar .head.up { translate: 0 -1px; }
-.pop-enter-active, .pop-leave-active { transition: opacity .18s, translate .18s; } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 6px; }
+/* the character comes and goes in hard steps of a tenth of a second, like the opening */
+.pop-enter-active, .pop-leave-active { transition: opacity .3s steps(3), translate .3s steps(3); } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 9px; }
 /* The opening chat: the page is cleared and the character stands in the middle of the window. */
 .card.waiting, .pager.waiting { visibility: hidden; }
 /* Centred: the character in the middle of the window, its lines centred over it. Anchored by its feet, so it does not move as lines pile up. */
@@ -528,6 +529,9 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .theme svg { width: 28px; height: 28px; display: block; }
 .theme:hover { background: var(--hover); }
 .theme:active { transform: translateY(4px); }
+/* for a finger: the icon stays small, but a tap beside it counts too. On the home screen, where any other tap starts, it reaches the window's corner. */
+.theme { position: relative; }
+@media (pointer: coarse) { .theme::after { content: ""; position: absolute; inset: -8px; } .hero .theme::after { inset: -16px -16px -36px -36px; } }
 /* the title and its subtitle, on the home screen and in the page header, are in Press Start 2P. Its letters are a full
    em wide, so the subtitle is set at a quarter of the title's size: 28 letters then span exactly the 7 of SHRINCS. */
 h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400; }
@@ -538,11 +542,14 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .top .ttl span { font-size: clamp(.5rem, 1.6vw, .68rem); }
 /* Press Start 2P draws its letters in the top 7/8 of the line, so both are nudged down to sit on the header's middle line */
 .top .ttl b { transform: translateY(.068em); } .top .ttl span { transform: translateY(.04em); }
+/* opening the site: the cover over the home screen, with the searchlight's hole in it */
+.hero.searching .press { visibility: hidden; animation: none; } /* it comes up once the light is on */
+.spot { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 95; cursor: default; }
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
 .cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #08141f; opacity: 0; } /* dark in both themes */
-/* after the opening lines in the middle of the screen, the character is gone at once and the page is there: no fade */
-.guide.center.pop-leave-active { transition: none; }
+/* in the middle of the screen, for the opening lines, the character is there at once, and gone at once when the page comes: no fade */
+.guide.center.pop-enter-active, .guide.center.pop-leave-active { transition: none; }
 /* lights off: the page behind the character goes dark while it speaks from the corner. It sits just under the character and lets clicks through. */
 .lights { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, .72); pointer-events: none; }
 /* a sentence that stays in one piece: if it does not fit on the current line, all of it moves to the next */
@@ -665,10 +672,11 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .hexline .digs { display: inline-block; transform-origin: left center; }
 @keyframes litup { 50% { transform: scale(1.06); color: var(--primary); } }
 @media (prefers-reduced-motion: no-preference) { .hexline .digs.lit { animation: litup 1.1s ease-in-out; } }
-/* home, on a phone: the "powered by" line is smaller */
-@media (max-width: 560px) {
-  .by { font-size: .75rem; line-height: 1.35; gap: 7px; }
-  .by img { height: 15px; } .by img.bs { height: 19px; }
+/* home, on a phone or a small tablet: the credit line gets smaller to stay in one row */
+@media (max-width: 700px) {
+  .by { font-size: min(.88rem, (100vw - 24px) / 33); gap: .57em; width: max-content; } /* all on one line, as large as the window allows: the line is 33 times as long as its font size */
+  .by > span:first-child { text-wrap: nowrap; }
+  .by img { height: 1.07em; } .by img.bs { height: 1.35em; }
 }
 /* words circumscribed over more than one line: the boxes are drawn by the script, one per line (see steps.js) */
 .circ[data-split]::before, .circ[data-split]::after { display: none; }

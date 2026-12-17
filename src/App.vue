@@ -18,6 +18,7 @@ import vinteumOnDark from './assets/vinteum-light.svg'
 import vinteumOnLight from './assets/vinteum-dark.svg'
 import { theme } from './theme.js'
 import ThemeToggle from './components/ThemeToggle.vue'
+import Spotlight from './components/Spotlight.vue'
 import ExpertToggle from './components/ExpertToggle.vue'
 import GameOver from './components/GameOver.vue'
 import { startTransition } from './transition.js'
@@ -57,12 +58,15 @@ function begin() {
   starting = true
   startTransition(() => { location.hash = 'numbers'; starting = false })
 }
+// The searchlight over the home screen, only when the site is opened there. The first key or click then only ends it.
+const intro = ref(route.value === 'home' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
 // On the home screen any key or any click starts. Not a key held with Ctrl, Cmd or Alt (those are the browser's),
 // not a bare modifier or Tab, and not while a control (the theme switch, the Vinteum link) has the focus or is clicked.
 const onKey = e => {
   if (route.value !== 'home' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
   if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock', 'Escape'].includes(e.key) || e.target.closest?.('a, button')) return
   e.preventDefault()
+  if (intro.value) { intro.value = false; return }
   begin()
 }
 const onPress = e => { if (e.button === 0 && !e.target.closest('a, button')) begin() }
@@ -87,7 +91,7 @@ provide('msg', msg)
 </script>
 
 <template>
-  <main v-if="route === 'home'" class="hero" @click="onPress">
+  <main v-if="route === 'home'" class="hero" :class="{ searching: intro }" @click="onPress">
     <h1>SHRINCS<span class="h1sub">one building block at a time</span></h1>
     <p class="by">
       <span>an educational project supported by</span>
@@ -97,6 +101,7 @@ provide('msg', msg)
     </p>
     <p class="press">PRESS START</p>
     <ThemeToggle />
+    <Spotlight v-if="intro" @done="intro = false" />
   </main>
 
   <template v-else>
