@@ -4,7 +4,7 @@
 // the same order, leaves first and the root last.
 // Then the first page comes up. `covered()` runs as soon as the screen is covered, so the page changes underneath.
 const FLASH = 420, OUT = 160, STAGE = 220, SHOWN = 6000, STEPS = 4, TICK = 80 // STAGE: one row or set of branches. SHOWN: the tree's whole time on screen, building and then standing finished
-const GROUND = '#121e29', QUIET = '#243442', LIT = '#fff', LINK = '#c5d0dd'
+const GROUND = '#08141f', QUIET = '#1b2a38', LIT = '#0066cd', LINK = '#466d86'
 const bit = () => (Math.random() < .5 ? '0' : '1')
 
 // Returns draw(stage, gone) and the last stage.

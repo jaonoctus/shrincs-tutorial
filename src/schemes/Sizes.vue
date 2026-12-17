@@ -36,10 +36,10 @@ function reset() { talk.stop(); a.bars = null }
         </template>
       </div>
       <Talk v-if="a.bars !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'sum'">The brighter bars are SHRINCS. With a counter it starts at under 9 times today's Schnorr signature. Without one it is still 26% smaller than the smallest SLH-DSA.</template>
+        <template v-if="t.k === 'sum'">The blue bars are SHRINCS. With a counter it starts at under 9 times today's Schnorr signature. Without one it is still 26% smaller than the smallest SLH-DSA.</template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The brighter bars are SHRINCS. It is under 9 times Schnorr with a counter, and 26% smaller than the smallest SLH-DSA without one.</p>
+      <p v-else class="narr">The blue bars are SHRINCS. It is under 9 times Schnorr with a counter, and 26% smaller than the smallest SLH-DSA without one.</p>
     </template>
   </StepPage>
 </template>

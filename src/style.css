@@ -4,28 +4,29 @@
 @font-face { font-family: "JetBrains Mono"; src: url("./assets/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "Press Start 2P"; src: url("./assets/PressStart2P.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
-  /* layout: one page per scheme, a pixel-bordered card on the page. The grounds, slates and
-     light theme follow Blockstream's 2026 brand kit. On the dark grounds its blue #0066CD is too faint for highlights (3:1
-     against a card), so there they stay in the earlier Blockstream Blue #00C3FF (8:1), with black frames. Dark is the default. */
+  /* layout: one page per scheme, a pixel-bordered card on the page. The colours are Blockstream's: #0066CD with white text
+     on it for buttons and highlights, and the grounds and glass boxes of its login screens (white at 8% over the ground).
+     The frames and shadows stay black on the dark theme: the login screens' outlines have too little contrast for them.
+     Dark is the default. */
   color-scheme: dark;
-  --page: #08141f; --surface: #121e29; --inset: #0b1621; --raised: #263945; --rule: #414e5a; --code: #000;
+  --page: #121e29; --surface: #25303a; --inset: #121e29; --raised: #36414a; --rule: #4d6278; --code: #000;
   --text: #fff; --text-2: #c5d0dd; --line: #000;
-  --shade: #000; --accent: #7ee0ff;
-  --sec: #414e5a; --auth: #1f5f78; --der: #466d86; --pub: #fff; --on-pub: #121e29;
-  --v1: #1f5f78; --v2: #33404b; --dim: #747b82; --muted: #c5d0dd;
-  --locked: #08141f; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd;
-  --primary: #00c3ff; --primary-hover: #7ee0ff; --ok: #00c3ff; --rev: #0090bd;
+  --shade: #000; --accent: #77a5b7;
+  --sec: #4d6278; --auth: #4d6278; --der: #466d86; --pub: #fff; --on-pub: #121e29;
+  --v1: #4d6278; --v2: #33404b; --dim: #8a939c; --muted: #c5d0dd;
+  --locked: #121e29; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd;
+  --primary: #0066cd; --primary-hover: #1a78da; --hover: #4a5761; --ok: #0066cd; --rev: #77a5b7;
   /* the bright fills, and --dark, the ink of anything written on them */
-  --dark: #08141f; --warn: #fff1a8; --bad: #c81e1e;
-  --g1: #c9f2ff; --g2: #7ee0ff; --g3: #00c3ff; --g4: #0090bd; /* a ramp of four, for the parts of a size bar */
+  --dark: #fff; --warn: #fff1a8; --bad: #c81e1e;
+  --g1: #c5d0dd; --g2: #77a5b7; --g3: #0066cd; --g4: #466d86; /* a ramp of four, for the parts of a size bar */
   --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400;
   --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; /* speech bubble */
   --display: "Silkscreen", "JetBrains Mono", monospace;
   --body: "Manrope", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --px: 4px;
-  --way: #00c3ff;
-  --edge: #4d6278;
+  --way: #0066cd;
+  --edge: #5d7389;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -37,7 +38,7 @@
   --locked: #e7ecf5; --locked-text: #5e606b; --press: rgba(17, 19, 22, .28); --hint: #5e606b;
   --way: #0066cd;
   --primary: #0066cd;
-  --primary-hover: #466d86;
+  --primary-hover: #1a78da; --hover: #d9e5f5;
   --ok: #0066cd;
   --rev: #466d86;
   --dark: #fff;
@@ -124,12 +125,11 @@ main.wrap { display: flex; flex-direction: column; gap: 30px; padding-top: 34px;
 
 .card { background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 20px; }
 .card-h { display: flex; align-items: center; gap: 12px; }
-.num { font: 700 1.2rem var(--display); background: var(--code); color: var(--accent); min-width: 1.9em; text-align: center; padding: 2px 0; }
-:root[data-theme="light"] .num { color: #fff; }
+.num { font: 700 1.2rem var(--display); background: var(--primary); color: #fff; min-width: 1.9em; text-align: center; padding: 2px 0; }
 .intro { color: var(--text-2); }
 .steps { display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .btn { --px: 3px; background: var(--raised); color: var(--text); font: 700 .95rem var(--display); padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-@media (hover: hover) { .btn:hover { background: var(--inset); } } /* only with a real pointer: on a touch screen a tapped button stays "hovered" */
+@media (hover: hover) { .btn:hover { background: var(--hover); } } /* only with a real pointer: on a touch screen a tapped button stays "hovered" */
 .btn:active:not(:disabled) {
   /* Pressed: the face sinks onto its own drop shadow, and the top-left edge darkens. */
   transform: translate(var(--px), var(--px));
@@ -372,13 +372,13 @@ table.lam.fixed td { overflow: hidden; }
 .tn.sib { background: var(--auth); }
 .tn.dim { color: var(--dim); }
 .tn.choice { cursor: pointer; }
-.tn.choice:hover { background: var(--inset); }
+.tn.choice:hover { background: var(--hover); }
 .tn.bad, .tn.bad:hover { background: var(--bad); color: #fff; }
 /* A strip of small numbered boxes inside a table cell, for "how many" questions. */
 .strip { display: inline-flex; gap: 2px; vertical-align: middle; }
 .strip i { font: normal .72rem/18px var(--mono); width: 19px; text-align: center; background: var(--raised); border: 1.5px solid var(--line); }
 .strip i.on { background: var(--primary); color: var(--dark); }
-.strip.ask i { cursor: pointer; } .strip.ask i:hover { background: var(--inset); }
+.strip.ask i { cursor: pointer; } .strip.ask i:hover { background: var(--hover); }
 .strip i.bad, .strip.ask i.bad:hover { background: var(--bad); color: #fff; }
 /* A row of hex digits in cells, like the bit grid but one digit per cell. */
 .diggrid { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; align-self: stretch; }
@@ -407,7 +407,7 @@ table.lam td.ctr { text-align: center; }
 .g1 { background: var(--g1); } .g2 { background: var(--g2); } .g3 { background: var(--g3); } .g4 { background: var(--g4); }
 /* The lopsided SHRINCS tree: a spine of hashes with one key under each. */
 table.lam td.ok { background: var(--primary); font-weight: 600; text-align: center; color: var(--dark); }
-.tn.pickable { cursor: pointer; } .tn.pickable:hover { background: var(--inset); }
+.tn.pickable { cursor: pointer; } .tn.pickable:hover { background: var(--hover); }
 .ladder .tr b.g1 { background: var(--g1); } .ladder .tr b.g2 { background: var(--primary); color: var(--dark); }
 .stepbody .barrow, .stepbody .ladder { align-self: stretch; }
 /* The reader's answer to a "how many" question: sixteen full-size choices in one row. */
@@ -525,7 +525,7 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .inp::placeholder { color: var(--hint); opacity: 1; } /* the hint inside an empty input */
 .theme { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .15s cubic-bezier(.4, 0, .2, 1); }
 .theme svg { width: 28px; height: 28px; display: block; }
-.theme:hover { background: var(--inset); }
+.theme:hover { background: var(--hover); }
 .theme:active { transform: translateY(4px); }
 /* the title and its subtitle, on the home screen and in the page header, are in Press Start 2P. Its letters are a full
    em wide, so the subtitle is set at a quarter of the title's size: 28 letters then span exactly the 7 of SHRINCS. */
@@ -539,7 +539,7 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .top .ttl b { transform: translateY(.068em); } .top .ttl span { transform: translateY(.04em); }
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
-.cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #121e29; opacity: 0; } /* dark in both themes */
+.cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #08141f; opacity: 0; } /* dark in both themes */
 /* after the opening lines in the middle of the screen, the character is gone at once and the page is there: no fade */
 .guide.center.pop-leave-active { transition: none; }
 /* lights off: the page behind the character goes dark while it speaks from the corner. It sits just under the character and lets clicks through. */
@@ -605,7 +605,7 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 /* as in the reference's dark version: the picture is faint, darkened and without colour */
 .overpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .7; filter: brightness(.2) grayscale(1); }
 /* always the dark theme, whatever the site is set to: the dark palette is set again on the screen itself */
-.over { color: var(--text); --page: #08141f; --surface: #121e29; --inset: #0b1621; --raised: #263945; --rule: #414e5a; --code: #000; --text: #fff; --text-2: #c5d0dd; --line: #000; --shade: #000; --accent: #7ee0ff; --sec: #414e5a; --auth: #1f5f78; --der: #466d86; --pub: #fff; --on-pub: #121e29; --v1: #1f5f78; --v2: #33404b; --dim: #747b82; --muted: #c5d0dd; --locked: #08141f; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd; --primary: #00c3ff; --primary-hover: #7ee0ff; --ok: #00c3ff; --rev: #0090bd; --dark: #08141f; --warn: #fff1a8; --bad: #c81e1e; --g1: #c9f2ff; --g2: #7ee0ff; --g3: #00c3ff; --g4: #0090bd; --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400; --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; --px: 4px; --way: #00c3ff; --edge: #4d6278; }
+.over { color: var(--text); --page: #121e29; --surface: #25303a; --inset: #121e29; --raised: #36414a; --rule: #4d6278; --code: #000; --text: #fff; --text-2: #c5d0dd; --line: #000; --shade: #000; --accent: #77a5b7; --sec: #4d6278; --auth: #4d6278; --der: #466d86; --pub: #fff; --on-pub: #121e29; --v1: #4d6278; --v2: #33404b; --dim: #8a939c; --muted: #c5d0dd; --locked: #121e29; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd; --primary: #0066cd; --primary-hover: #1a78da; --hover: #4a5761; --ok: #0066cd; --rev: #77a5b7; --dark: #fff; --warn: #fff1a8; --bad: #c81e1e; --g1: #c5d0dd; --g2: #77a5b7; --g3: #0066cd; --g4: #466d86; --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400; --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; --px: 4px; --way: #0066cd; --edge: #5d7389; }
 /* on a phone the skull goes above the title */
 @media (max-width: 560px) { .overcard { flex-direction: column-reverse; } .overpic { flex: none; height: 240px; min-height: 0; } .overside { flex: none; padding: 24px 16px; } .overside p { margin-top: 16px; } }
 /* Retry has the focus when the screen opens, so Enter works; it is the only thing there, so no focus ring is drawn */
@@ -763,7 +763,7 @@ table.lam td.bad .hops i.on { background: #fff; }
 .ways, .hpath { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
 .hlink path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 .bitrow button.bit { font: .8rem/22px var(--mono); width: 26px; padding: 0; border: 1.5px solid var(--line); box-shadow: 2px 2px 0 var(--shade); cursor: pointer; }
-.bitrow button.bit:hover { background: var(--primary-hover); }
+.bitrow button.bit:hover { background: var(--primary-hover); color: var(--dark); }
 /* The hypertree's path (see HyperPath.vue) */
 .hpath .off, .ways .off { visibility: hidden; }
 .hlink { display: block; width: 100%; height: 30px; margin-top: 4px; }
@@ -782,7 +782,7 @@ table.lam td.bad .hops i.on { background: #fff; }
 .wroot { padding: 0 4px; } .wroot.on, .pkr.hit { background: var(--primary); color: var(--dark); }
 .sides .sz { font-weight: 600; }
 .wayrow { display: flex; flex-wrap: wrap; gap: 12px; }
-.leantree button.tn { cursor: pointer; } .leantree button.tn:not(.rev):hover { background: var(--inset); }
+.leantree button.tn { cursor: pointer; } .leantree button.tn:not(.rev):hover { background: var(--hover); }
 @media (max-width: 560px) { .leantree .tn { min-width: 44px; padding: 0 3px; font-size: .72rem; } }
 .sides svg path.tri { fill: var(--sec); }
 
