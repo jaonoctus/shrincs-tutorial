@@ -527,7 +527,7 @@ export function liftRow(grid, items, to, slot, live, landed, home) {
 // Indicate (after Manim's): the elements grow a little and come back, to say "these". No change of colour.
 export function indicate(...els) {
   if (calm() || nav.fast) return
-  // a scrolling box around them must not answer the growth with scrollbars: it does not scroll while they grow
+  // a scrolling box around them must not answer the growth with scrollbars: its table is cut off at its own edges while they grow
   const boxes = new Set(els.map(el => el?.closest('.scroll')).filter(Boolean))
   boxes.forEach(b => b.classList.add('still'))
   setTimeout(() => boxes.forEach(b => b.classList.remove('still')), 1100)

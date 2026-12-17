@@ -36,7 +36,7 @@ async function hello(from = 0) {
   if (from !== 0 && shown.value > 0) return
   hold.value = true
   const lines = [].concat(props.hello)
-  const ok = await chat(lines, props.opening, { from: from < 0 ? lines.length - 1 : 0, reopen: () => hello(-1) })
+  const ok = await chat(lines, { from: from < 0 ? lines.length - 1 : 0, reopen: () => hello(-1) })
   if (ok && props.opening) guide.greeted = true
   else if (!ok && props.opening) greeted = false // left in the middle of the opening: it starts over on the way back
   hold.value = false

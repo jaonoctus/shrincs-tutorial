@@ -510,8 +510,6 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .avatar img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0; } .avatar img.on { opacity: 1; }
 .avatar .head { position: absolute; left: 0; top: 0; width: 47px; height: 132px; clip-path: inset(-2px 0 82px 0); } /* the picture down to the chin */
 .avatar .head.up { translate: 0 -1px; }
-/* the character comes and goes in hard steps of a tenth of a second, like the opening */
-.pop-enter-active, .pop-leave-active { transition: opacity .3s steps(3), translate .3s steps(3); } .pop-move { transition: transform .18s; } .says > .pop-leave-active { position: absolute; } .pop-enter-from, .pop-leave-to { opacity: 0; translate: 0 9px; }
 /* The "..." bubble is the Habbo sprite itself (22 by 18 pixels), mirrored because the character faces left: it sits beside the head, its tail down towards the face. */
 .guide .typing { position: absolute; right: 49px; bottom: 92px; width: 33px; height: 27px; image-rendering: pixelated; }
 
@@ -523,6 +521,8 @@ table.lam td.both { text-align: center; font-weight: 700; }
 .theme svg { width: 28px; height: 28px; display: block; }
 .theme:hover { background: var(--hover); }
 .theme:active { transform: translateY(4px); }
+/* for a finger: text that answers to a tap cannot be selected, or Chrome on Android takes the tap for a word to look up ("tap to see search results") */
+@media (pointer: coarse) { .bitgrid, .hero { -webkit-user-select: none; user-select: none; } }
 /* for a finger: the icon stays small, but a tap beside it counts too. On the home screen, where any other tap starts, it reaches the window's corner. */
 .theme { position: relative; }
 @media (pointer: coarse) { .theme::after { content: ""; position: absolute; inset: -8px; } .hero .theme::after { inset: -16px -16px -36px -36px; } }
@@ -542,8 +542,6 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
 .cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #08141f; opacity: 0; } /* dark in both themes */
-/* for the opening lines the character is there at once, and gone at once when the page comes: no fade */
-.guide.opening.pop-enter-active, .guide.opening.pop-leave-active { transition: none; }
 /* lights off: the page behind the character goes dark while it speaks. It sits just under the character and lets clicks through. */
 .lights { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, .72); pointer-events: none; }
 /* a sentence that stays in one piece: if it does not fit on the current line, all of it moves to the next */
@@ -560,11 +558,11 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .writing .ch { animation: write .3s linear both; animation-delay: var(--d); }
 .writing b.wb { animation: written .15s linear both; animation-delay: var(--d); }
 /* Circumscribe: a box is drawn around something, one side after another, and then fades away (after Manim's Circumscribe).
-   The line is blue. Where it runs over something that is itself blue it would vanish, so under it lies a slightly wider
-   line in the colour of the page, blended so that it only shows on such a spot: on the dark theme it can only darken
-   what is under it, on the light theme only lighten it. Everywhere else the box is the plain blue line. */
-:root { --circ-edge: var(--raised); --circ-blend: darken; }
-:root[data-theme="light"] { --circ-edge: var(--inset); --circ-blend: lighten; }
+   The line is blue. Where it runs over something that is itself blue it would vanish, so under it lies a wider line in the
+   colour of the card, blended so that it only shows on such a spot: on the dark theme it can only darken what is under it,
+   on the light theme only lighten it. Everywhere else the box is the plain blue line. */
+:root { --circ-edge: var(--surface); --circ-blend: darken; }
+:root[data-theme="light"], :root[data-theme="mint-light"] { --circ-blend: lighten; }
 @keyframes circ {
   from { background-size: 0 var(--t), var(--t) 0, 0 var(--t), var(--t) 0; opacity: 1; }
   15% { background-size: 100% var(--t), var(--t) 0, 0 var(--t), var(--t) 0; }
@@ -582,11 +580,12 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .circ { position: relative; }
 .circ::after { inset: -5px; } .circ::before { inset: -6px; }
 /* The same box around something that sits in a scrolling frame, like table cells: it is its own element on top of the
-   page (see circumscribe in steps.js), so the frame cannot cut it off. Same blue, same 5px of room around the content. */
+   page (see circumscribe in steps.js), so the frame cannot cut it off. Same blue, same 5px of room around the content.
+   The cells around it are often blue, so its edge is wider, and in the page's colour, which is further from the blue. */
 /* no z-index on the box itself: it would close it off from the page, and the edge could not blend with what is under it */
 .circbox { position: absolute; pointer-events: none; }
 .circbox::before, .circbox::after { z-index: 25; }
-.circbox::after { inset: 0; } .circbox::before { inset: -1px; }
+.circbox::after { inset: 0; } .circbox::before { --t: 6px; --k: var(--page); inset: -2px; }
 @media (prefers-reduced-motion: reduce) { .circ::before, .circ::after { display: none; } }
 /* Expert mode: its switch sits in the bottom left corner of the window */
 .xp { position: fixed; left: 12px; bottom: 12px; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer;
@@ -608,7 +607,7 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 /* Indicate: grows to 1.2 and comes back, in one second, over whatever is next to it */
 @keyframes indicate { 50% { transform: scale(1.2); } }
 .indicate { position: relative; z-index: 4; animation: indicate 1s ease-in-out; }
-.scroll.still { overflow-x: hidden; } /* only sideways: the box keeps its own vertical scrollbar, so nothing shifts */
+.scroll.still table { contain: paint; } /* the growth ends at the table's edges, so there is nothing more to scroll to: the bars and the place it is scrolled to stay as they are */
 /* a count of what is missing is marked in red, and so is a missing secret among the squares */
 .gotcha p b.miss, .narr b.miss { background: var(--bad); color: #fff; }
 .pubrows i.miss, .pubrows .hit i.miss { background: var(--bad); border-color: var(--bad); }
