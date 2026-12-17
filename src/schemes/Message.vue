@@ -11,6 +11,7 @@ import { holdScroll, freeScroll } from '../scrolllock.js'
 onActivated(() => requestAnimationFrame(() => { const i = document.getElementById('msg'); if (i && !i.readOnly && !i.value) invite(i) }))
 import { sha256, TE, hex, nib, bitsOf } from '../crypto/hash.js'
 import MsgInput from '../components/MsgInput.vue'
+import { txt } from '../text/index.js'
 
 const props = defineProps({ msg: String })
 
@@ -30,13 +31,7 @@ async function greet() {
 async function open(from = 0) {
   if (from && shown.value > 0) return
   hold.value = true
-  const ok = await chat([
-    "Let's name things.",
-    'The input of a hash function is often called the preimage.',
-    'The output is often called the digest.',
-    'Digests can have other names, but more on that later.',
-    'Can you type something for me?',
-  ], { from, reopen: open })
+  const ok = await chat(txt('message.hello'), { from, reopen: open })
   if (ok) hold.value = false
 }
 let left = false // the page was left while the chat was waiting to start
@@ -67,7 +62,7 @@ const digits = computed(() => nib(dg.value))
 // while the page scrolls to it.
 const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
   prime(n) {
-    if (n === 1) harg.value = 'message'
+    if (n === 1) harg.value = txt('message.message')
     else if (n === 2) bitA.value = { typed: 0, conv: 0 }
   },
   async play(n, live) {
@@ -88,7 +83,7 @@ async function hashAnim(on = () => true) {
   const live = () => id === hrun && on()
   if (calm()) { hline.value = harg.value = null; return }
   const target = full.value
-  harg.value = 'message'
+  harg.value = txt('message.message')
   await sleep(800); if (!live()) return
   // the message is carried from its box into the call
   if (!await carry([{ from: document.getElementById('msg'), to: document.querySelector('.hslot'), text: settled.value }], live)) return
@@ -138,29 +133,27 @@ function reset() {
   settled.value = ''
   nextTick(() => invite(document.getElementById('msg')))
 }
-const ACTIONS = ['hash', 'split into bits']
-const TITLES = ['Hash it with SHA-256 to get the digest', 'The digest, as bits']
-
+const STEPS = [txt('message.steps.hash'), txt('message.steps.bits')]
 </script>
 
 <template>
   <section id="message" class="card px">
-    <header class="card-h"><span class="num">0</span><h2>The message and its digest</h2></header>
+    <header class="card-h"><span class="num">0</span><h2>{{ txt('message.title') }}</h2></header>
     <MsgInput v-if="!hold" :link="false" :locked="shown >= 1" @reset="reset" />
 
     <ol ref="pipe" class="pipe">
       <li v-for="n in 2" :key="n" :class="state(n)">
         <div class="steph">
-          <h3>{{ TITLES[n - 1] }}</h3>
-          <button v-if="state(n) === 'next'" type="button" class="btn px sm on" :disabled="n === 1 && !typedOut" @click="reveal(n)">{{ ACTIONS[n - 1] }}</button>
+          <h3>{{ STEPS[n - 1].title }}</h3>
+          <button v-if="state(n) === 'next'" type="button" class="btn px sm on" :disabled="n === 1 && !typedOut" @click="reveal(n)">{{ STEPS[n - 1].action }}</button>
         </div>
         <div v-if="state(n) === 'done'" class="stepbody">
           <template v-if="n === 1">
             <p class="hexline conv hashsrc"><template v-if="harg !== null">sha256(<span class="hslot">{{ harg }}</span>)</template><span v-else class="digs"><span v-for="(c, k) in (hline ?? full)" :key="k" :class="{ kept: hov === k }">{{ c }}</span></span></p>
-            <p class="note">The result is always 32 bytes, whatever the length of the message. It is called the digest.</p>
+            <p class="note">{{ txt('message.hashNote') }}</p>
           </template>
           <template v-else>
-            <div class="bitgrid" role="img" :aria-label="'Digest bits: ' + bits.join('')" @mouseover="hover" @mouseleave="hov = -1">
+            <div class="bitgrid" role="img" :aria-label="txt('message.bitsLabel', { bits: bits.join('') })" @mouseover="hover" @mouseleave="hov = -1">
               <template v-for="(d, k) in digits" :key="k">
                 <template v-if="bitA ? k < bitA.conv : hov !== k">
                   <i v-for="j in 4" :key="j" class="flipin" :data-k="k">{{ bits[k * 4 + j - 1] }}</i>
@@ -168,7 +161,7 @@ const TITLES = ['Hash it with SHA-256 to get the digest', 'The digest, as bits']
                 <i v-else class="hx" :class="bitA ? { flipout: bitA.go && k === bitA.conv } : 'flipin one'" :data-k="k">{{ !bitA || k < bitA.typed ? d.toString(16) : '\u00a0' }}</i>
               </template>
             </div>
-            <p class="note">32 bytes are 256 bits. Every hex digit becomes four bits.</p>
+            <p class="note">{{ txt('message.bitsNote') }}</p>
           </template>
         </div>
       </li>

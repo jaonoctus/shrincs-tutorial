@@ -1,0 +1,99 @@
+{
+  "title": "Hypertrees and SLH-DSA",
+  "hello": "The hypertree is from 2015. It became a standard in 2024.",
+  "steps": {
+    "ends": {
+      "title": "One hash for all the chain ends",
+      "action": "hash"
+    },
+    "keys": {
+      "title": "A tree whose leaves are one-time public keys",
+      "action": "show"
+    },
+    "link": {
+      "title": "A key can sign the root of another tree",
+      "action": "link"
+    },
+    "grow": {
+      "title": "Three layers of small trees",
+      "action": "grow"
+    },
+    "forests": {
+      "title": "Every key at the bottom signs a forest",
+      "action": "plant"
+    },
+    "sign": {
+      "title": "The message picks its forest",
+      "action": "sign"
+    },
+    "verify": {
+      "title": "Verify by climbing to the top root",
+      "action": "verify"
+    }
+  },
+  "ends": {
+    "groupLabel": "The ends of 35 chains",
+    "e1": "These are the ends of the 35 chains of one Winternitz key. Keeping all of them for every key would take a lot of room.",
+    "e2": "One hash now stands for the whole key. A verifier who works out the 35 ends can hash them and get the same value.",
+    "summary": "The hash of its 35 chain ends is the one-time public key, a single value.",
+    "endN": "end {i}",
+    "publicKey": "one-time public key = {value}"
+  },
+  "keys": {
+    "k1": "Each box at the bottom of this tree is a one-time public key. The root stands for all 4 of them, so the root is one public key for 4 one-time keys.",
+    "k2": "A signature made with key <b>1</b> comes with that key's proof of inclusion. Whoever knows the root can check both.",
+    "k3": "Each key signs once, so this root is good for 4 signatures. Many more keys would mean one very big tree, and the signer would have to build all of it.",
+    "summary": "One root for 4 one-time keys. A signature is a one-time signature plus that key's proof of inclusion."
+  },
+  "link": {
+    "caption": "a tree of 4 one-time keys",
+    "caption2": "a second tree, with 4 keys of its own",
+    "l1": "Here is a second tree, with 4 one-time keys of its own and its own root.",
+    "l2": "Key <b>0</b> of the first tree signs that root, not a message. Whoever trusts the top root can now trust the second tree's keys too.",
+    "l3": "With a tree like that under every key, one root stands for 16 keys, and no tree is bigger than 4.",
+    "summary": "A one-time key signs the root of another tree, so the top root vouches for the keys of both.",
+    "signs": "key 0 signs {value}"
+  },
+  "grow": {
+    "g1": "The top tree has 4 one-time keys. Its root, the highlighted one, is the public key.",
+    "g2": "Each of those keys signs the root of the tree drawn under it. That makes 4 more trees and 16 keys.",
+    "g3": "One layer further down there are 16 trees and 64 keys. All 64 are vouched for by the one root at the top.",
+    "g4": "This stack of trees is called a hypertree. No tree in it has more than 4 keys, and each one can be rebuilt from the seed when it is needed.",
+    "g5": "The one drawn here is small so that it fits on the page. SLH-DSA-SHA2-128s has 7 layers, and each of its trees has 512 keys.",
+    "summary": "Here one root at the top stands for 64 keys at the bottom, through 3 layers of 4 keys. SLH-DSA-SHA2-128s has 7 layers of 512 keys."
+  },
+  "forests": {
+    "f1": "Each of the 64 keys at the bottom signs the public key of one forest. A forest is what signs a message.",
+    "f2": "One forest can sign only a few messages. With many forests, and a different one used each time, no forest is used too often. There are 64 here, and about 2⁶³ in SLH-DSA-SHA2-128s.",
+    "summary": "The 64 forests drawn here sign the messages, where SLH-DSA-SHA2-128s has about 2⁶³. The top root vouches for each of them through one one-time signature per layer."
+  },
+  "sign": {
+    "s1": "A hash of the message is turned into a number from 0 to 63. For this message it is <b>{forest}</b>, so forest <b>{forest}</b> signs it.",
+    "s2": "Nothing was counted or remembered to choose that forest. This is why the signer keeps no record of what it has used.",
+    "s3": "Key <b>{key}</b> of the tree above signs that forest's public key.",
+    "s4": "That tree's root is signed by a key one layer up, and that tree's root by a key of the top tree.",
+    "s5": "The signature is the forest's signature plus, for each of the 3 layers, a one-time signature and its proof of inclusion.",
+    "summary": "Forest <b>{forest}</b> signs the message, and one key in each layer signs what is below it. A different message picks a different forest."
+  },
+  "verify": {
+    "v1": "The verifier has the message, the signature and the public key. It computes the same number, <b>{forest}</b>, so it knows which forest and which keys were used.",
+    "v2": "From the forest's signature it rebuilds that forest's public key.",
+    "v3": "The one-time signature on that public key gives back the key that made it, a leaf of a bottom tree. Its proof of inclusion leads to that tree's root.",
+    "v4": "The same two moves, twice more, reach the root of the top tree.",
+    "v5": "That root is <b>{root}</b>, the same as the public key.",
+    "verdict": "Climbing three layers from forest {forest} ends on the public key.",
+    "reached": {
+      "forest": "forest public key = {value}",
+      "bottom": "bottom tree root = {value}",
+      "middle": "middle tree root = {value}",
+      "top": "top root = {value}"
+    },
+    "size": {
+      "title": "SLH-DSA-SHA2-128s, real size",
+      "randomizer": "randomizer",
+      "forest": "forest",
+      "hypertree": "hypertree"
+    }
+  },
+  "after": "That was two trees. Stacked in layers, the same idea reaches a very large number of keys."
+}

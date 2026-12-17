@@ -1,0 +1,29 @@
+{
+  "pageTitle": "SHRINCS Building Blocks",
+  "description": "An interactive explainer of the SHRINCS hash-based signature scheme proposed for Bitcoin. For Lamport, Winternitz, WOTS+C, Merkle trees (XMSS), FORS, a hypertree (SLH-DSA / SPHINCS+) and SHRINCS itself you step through KeyGen, Sign and Verify on a message you type, tamper with the message or signature to see verification fail, then build the proposed P2MR script tree. Pixel-art retro style with hash chain and tree diagrams.",
+  "name": "SHRINCS",
+  "tagline": "one building block at a time",
+  "start": "PRESS START",
+  "sponsors": "<lead>an educational project supported by</lead>{blockstream}<and>and</and>{vinteum}",
+  "blockstream": "Blockstream",
+  "vinteum": "Vinteum",
+  "pages": {
+    "home": "Home",
+    "numbers": "Numbers",
+    "hash": "Hash",
+    "message": "Message",
+    "lamport": "Lamport",
+    "winternitz": "Winternitz",
+    "wotsc": "WOTS+C",
+    "merkle": "Merkle",
+    "fors": "FORS",
+    "hypertree": "SLH-DSA",
+    "shrincs": "SHRINCS",
+    "bitcoin": "Bitcoin",
+    "sizes": "Sizes"
+  },
+  "previous": "← {page}",
+  "next": "{page} →",
+  "reference": "Reference: <link>SHRINCS specification</link>.",
+  "licence": "This work is licensed under <licence>CC BY 4.0</licence>. by <author><b>jaonoctus</b></author> with <love>love</love> | <source>Github</source>"
+}

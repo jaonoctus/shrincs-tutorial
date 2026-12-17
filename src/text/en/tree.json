@@ -1,0 +1,16 @@
+{
+  "root": "root",
+  "hash": "hash",
+  "key": "key {i}",
+  "forest": "forest {i}",
+  "rootIs": "root <point>{value}</point>",
+  "lopsided": "lopsided tree",
+  "hypertree": "hypertree",
+  "lopsidedLabel": "A lopsided tree. Key 0 hangs right under the root, each later key one level deeper.",
+  "layers": [
+    "top tree, 4 keys",
+    "4 trees, 16 keys",
+    "16 trees, 64 keys"
+  ],
+  "forests": "64 forests"
+}

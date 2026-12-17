@@ -5,6 +5,7 @@
 import { ref, watch, onBeforeUnmount } from 'vue'
 import shut from '../assets/author.png'
 import open from '../assets/author-talk.png'
+import { txt } from '../text/index.js'
 const props = defineProps({ talking: Boolean })
 const mouth = ref(false) // true = mouth open, head up
 let tm = null
@@ -16,7 +17,7 @@ onBeforeUnmount(() => clearInterval(tm))
 </script>
 
 <template>
-  <span class="avatar" role="img" aria-label="The author, as a pixel character">
+  <span class="avatar" role="img" :aria-label="txt('common.guide.avatar')">
     <img :src="shut" width="47" height="132" alt="" class="on">
     <!-- the head again, on top: it carries the mouth and the bob. Both frames stay loaded, so swapping never flickers. -->
     <span class="head" :class="{ up: mouth }">

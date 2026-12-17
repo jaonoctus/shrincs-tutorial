@@ -8,7 +8,7 @@ import { finish } from '../progress.js'
 // A page of click-to-reveal steps. steps: [{ k, title, action, msg }]; a step with msg needs the message.
 // The body of each step is the slot named after its k. prime(k) and play(k, live) drive its animation.
 // hello: a line (or several) the character says the first time the page is arrived at, before the first step can be started.
-// opening: this is the opening of the whole walk, right after the start animation.
+// opening: this is the opening of the whole walk, right after the start animation. The page only shows once it is over.
 const props = defineProps({ id: String, n: [String, Number], title: String, steps: Array, prime: Function, play: Function, hello: [String, Array], opening: Boolean, last: { type: Boolean, default: true } })
 const emit = defineEmits(['reset', 'before'])
 const msg = inject('msg')
@@ -41,12 +41,13 @@ async function hello(from = 0) {
   else if (!ok && props.opening) greeted = false // left in the middle of the opening: it starts over on the way back
   hold.value = false
 }
-onDeactivated(() => { hush(); hold.value = false }) // leaving a page silences whatever was being said
+watch(hold, on => { if (props.opening) guide.stage = on })
+onDeactivated(() => { hush(); hold.value = false; if (props.opening) guide.stage = false }) // leaving a page silences whatever was being said
 defineExpose({ shown, ready, pipe, reveal, reset: resetSteps })
 </script>
 
 <template>
-  <section :id="id" class="card px">
+  <section :id="id" class="card px" :class="{ waiting: hold && opening }">
     <header class="card-h"><span v-if="n" class="num">{{ n }}</span><h2>{{ title }}</h2></header>
     <ol ref="pipe" class="pipe">
       <li v-for="(st, ix) in steps" :key="st.k" :class="state(ix + 1)">

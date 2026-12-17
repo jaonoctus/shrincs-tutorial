@@ -8,6 +8,8 @@ import StepPage from '../components/StepPage.vue'
 import Talk from '../components/Talk.vue'
 import Tree from '../components/Tree.vue'
 import Call from '../components/Call.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const props = defineProps({ msg: String })
 const msg = inject('msg')
@@ -29,11 +31,11 @@ const s6 = x => hex(x).slice(0, 4) + '…'
 
 const STEPS = [
   // the keys first, with no message in sight; then the message and what it reveals
-  { k: 'one', title: 'The private key is secrets, hashed into a tree', action: 'build' },
-  { k: 'keys', title: 'The public key is the hash of four roots', action: 'hash' },
-  { k: 'pick', title: 'Three bits of the digest pick one secret', action: 'pick', msg: true },
-  { k: 'forest', title: 'Every tree reveals one secret', action: 'sign' },
-  { k: 'verify', title: 'Verify by rebuilding the four roots', action: 'verify' },
+  { k: 'one', ...txt('fors.steps.one') },
+  { k: 'keys', ...txt('fors.steps.keys') },
+  { k: 'pick', ...txt('fors.steps.pick'), msg: true },
+  { k: 'forest', ...txt('fors.steps.forest') },
+  { k: 'verify', ...txt('fors.steps.verify') },
 ]
 // null = finished. trees: how many trees of the forest have picked their secret. grp: how many have been given their 3 bits.
 // flip: the three bits while the reader may flip them (null = the message's own)
@@ -50,6 +52,7 @@ const builtCls = (l, i) => (l === 3 && (a.built === null || a.built >= 15) ? 're
 const onPath = (g, l, i, q = ix.value) => (q[g] >> l) === i
 const isSib = (g, l, i, q = ix.value) => l < 3 && ((q[g] >> l) ^ 1) === i
 const body = k => document.querySelector(`#fors .pipe li:nth-child(${STEPS.findIndex(s => s.k === k) + 1}) .stepbody`)
+const ROOTS = [0, 1, 2, 3].map(i => txt('fors.rootN', { i }))
 const roots = k => [...(body(k)?.querySelectorAll('.tn[data-l="3"]') ?? [])]
 
 function prime(k) {
@@ -67,7 +70,7 @@ async function play(k, live) {
     for (let n = 1; n <= 8; n++) { a.sec = n; await sleep(110); if (!live()) return }
     if (!await ask('secrets')) return
     const b1 = body('one'), sk0 = kp.value.sk.sks[0]
-    if (!await calc.run({ id: 'leaf', fn: 'H', hold: 'secret 0', from: b1?.querySelector('.secrets span'), text: hex(sk0[0]), target: hex(trees.value[0][0][0]), live })) return
+    if (!await calc.run({ id: 'leaf', fn: 'H', hold: txt('fors.secretN', { i: 0 }), from: b1?.querySelector('.secrets span'), text: hex(sk0[0]), target: hex(trees.value[0][0][0]), live })) return
     await sleep(500); if (!live()) return
     if (!await carry([{ from: b1?.querySelector('.leafval'), to: b1?.querySelector('.tn[data-l="0"][data-i="0"]'), text: s6(trees.value[0][0][0]) }], live)) return
     a.built = 1
@@ -105,7 +108,7 @@ async function play(k, live) {
     if (!await ask('reveal')) return
     // anyone can hash it and land on the same box
     const leaf = trees.value[0][0][i0]
-    if (!await calc.run({ id: 'chk', fn: 'H', hold: 'secret ' + i0, from: b?.querySelector('.revsec'), text: hex(sig.value[0].secret), target: hex(leaf), live })) return
+    if (!await calc.run({ id: 'chk', fn: 'H', hold: txt('fors.secretN', { i: i0 }), from: b?.querySelector('.revsec'), text: hex(sig.value[0].secret), target: hex(leaf), live })) return
     await sleep(500); if (!live()) return
     if (!await carry([{ from: b?.querySelector('.chkval'), to: b?.querySelector(`.tn[data-l="0"][data-i="${i0}"]`), text: s6(leaf) }], live)) return
     a.pick = 4
@@ -118,7 +121,7 @@ async function play(k, live) {
     for (let n = 2; n <= 4; n++) { a.more = n; await sleep(450); if (!live()) return }
     if (!await ask('four')) return
     talk.say('pk')
-    if (!await calc.run({ id: 'pk', fn: 'H', hold: ['root 0', 'root 1', 'root 2', 'root 3'], from: roots('keys'), text: trees.value.map(tr => s6(tr[3][0])), target: hex(kp.value.pk), live })) return
+    if (!await calc.run({ id: 'pk', fn: 'H', hold: ROOTS, from: roots('keys'), text: trees.value.map(tr => s6(tr[3][0])), target: hex(kp.value.pk), live })) return
     a.pk = true
     if (!await ask('pkdone')) return
     if (!await ask('real')) return
@@ -154,7 +157,7 @@ async function play(k, live) {
     if (!await ask('start')) return
     for (let l = 0; l <= 3; l++) { a.climb = l; await sleep(800); if (!live()) return }
     talk.say('roots')
-    if (!await calc.run({ id: 'vpk', fn: 'H', hold: ['root 0', 'root 1', 'root 2', 'root 3'], from: roots('verify'), text: v.value.climbs.map(x => s6(x[3])), target: hex(v.value.pk), live })) return
+    if (!await calc.run({ id: 'vpk', fn: 'H', hold: ROOTS, from: roots('verify'), text: v.value.climbs.map(x => s6(x[3])), target: hex(v.value.pk), live })) return
     a.vpk = true
     if (!await ask('match')) return
     a.climb = a.vpk = null
@@ -183,63 +186,63 @@ const verCls = g => (l, i) => (onPath(g, l, i) ? 'calc' : isSib(g, l, i) ? 'sib'
 </script>
 
 <template>
-  <StepPage id="fors" n="5" title="FORS" hello="2017. It arrived as part of SPHINCS+." :steps="STEPS" :prime="prime" :play="play" @reset="reset">
+  <StepPage id="fors" n="5" :title="txt('fors.title')" :hello="txt('fors.hello')" :steps="STEPS" :prime="prime" :play="play" @reset="reset">
     <template #one>
       <Tree :lv="trees[0]" :text="builtText" :cls="builtCls" />
       <div class="secrets"><span v-for="(x, i) in kp.sk.sks[0]" :key="i" :class="{ empty: a.sec !== null && i >= a.sec }">{{ s6(x) }}</span></div>
-      <p class="caption">8 secrets, known only to the signer</p>
-      <p class="hexline">leaf 0 = <Call v-if="c.at === 'leaf'" :c="c" /><span v-else class="leafval">{{ a.built === null || a.built >= 1 ? hex(trees[0][0][0]) : c.tmp.leaf ?? '\u00a0' }}</span></p>
+      <p class="caption"><Txt k="fors.one.caption" /></p>
+      <p class="hexline"><Txt k="fors.one.leafIs" :v="{ i: 0 }"><template #value><Call v-if="c.at === 'leaf'" :c="c" /><span v-else class="leafval">{{ a.built === null || a.built >= 1 ? hex(trees[0][0][0]) : c.tmp.leaf ?? '\u00a0' }}</span></template></Txt></p>
       <Talk v-if="a.built !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'secrets'">The private key starts as eight secrets. Only the signer knows them.</template>
-        <template v-else-if="t.k === 'leaf'">A leaf of the tree is the hash of a secret. The leaf can be shown to anyone, and the secret stays hidden behind it.</template>
-        <template v-else-if="t.k === 'leaves'">The other seven leaves are made the same way, and pairs of hashes are hashed up to one root.</template>
+        <template v-if="t.k === 'secrets'"><Txt k="fors.one.secrets" /></template>
+        <template v-else-if="t.k === 'leaf'"><Txt k="fors.one.leaf" /></template>
+        <template v-else-if="t.k === 'leaves'"><Txt k="fors.one.leaves" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Each leaf is the hash of a secret. Eight secrets, one root.</p>
+      <p v-else class="narr"><Txt k="fors.one.summary" /></p>
     </template>
 
     <template #keys>
       <div class="forest">
         <div v-for="(lv, g) in trees" :key="g">
-          <p class="fl">tree {{ g }}</p>
+          <p class="fl">{{ txt('fors.treeN', { i: g }) }}</p>
           <Tree mini :gap="36" :lv="lv" :text="() => (a.more === null || g < a.more ? '' : null)" :cls="l => (l === 3 && (a.more === null || g < a.more) ? 'rev' : '')" />
         </div>
       </div>
-      <p class="hexline">public key = <Call v-if="c.at === 'pk'" :c="c" /><span v-else class="pkval">{{ a.pk === null || a.pk ? hex(kp.pk) : c.tmp.pk ?? '\u00a0' }}</span></p>
+      <p class="hexline"><Txt k="fors.keys.publicKey"><template #value><Call v-if="c.at === 'pk'" :c="c" /><span v-else class="pkval">{{ a.pk === null || a.pk ? hex(kp.pk) : c.tmp.pk ?? '\u00a0' }}</span></template></Txt></p>
       <Talk v-if="a.more !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'four'">The private key has four of these trees, each with its own eight secrets. Each tree has its own root.</template>
-        <template v-else-if="t.k === 'pk'">The four roots are hashed together.</template>
-        <template v-else-if="t.k === 'pkdone'">That one hash is the public key. It is fixed before any message exists.</template>
-        <template v-else-if="t.k === 'real'">The forest drawn here is small so that it fits on the page. A real one is much larger, for example 14 trees with 4,096 secrets each.</template>
+        <template v-if="t.k === 'four'"><Txt k="fors.keys.four" /></template>
+        <template v-else-if="t.k === 'pk'"><Txt k="fors.keys.pk" /></template>
+        <template v-else-if="t.k === 'pkdone'"><Txt k="fors.keys.pkdone" /></template>
+        <template v-else-if="t.k === 'real'"><Txt k="fors.keys.real" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Four trees of 8 secrets are the private key here, and the hash of their four roots is the public key. A real forest has, for example, 14 trees of 4,096 secrets.</p>
+      <p v-else class="narr"><Txt k="fors.keys.summary" /></p>
     </template>
 
     <template #pick>
-      <div class="bitrow" role="group" :aria-label="'First bits of the digest: ' + bits.join('')">
+      <div class="bitrow" role="group" :aria-label="txt('fors.bitsLabel', { bits: bits.join('') })">
         <component :is="t.k === 'flip' && i < 3 ? 'button' : 'i'" v-for="(b, i) in shownBits" :key="i" class="bit" :class="{ cur: a.pick !== 0 && i < 3, gap: i && i % 3 === 0 }" @click="flip(i)">{{ b }}</component>
       </div>
       <Tree :lv="trees[0]" :cls="pickCls" :way="a.pick === null || a.pick >= 5 ? { leaf: ix[0], to: 3 } : null" />
       <div class="secrets"><span v-for="(x, i) in kp.sk.sks[0]" :key="i" :class="{ on: i === ix[0] && !a.flip && (a.pick === null || a.pick >= 2) }">{{ s6(x) }}</span></div>
-      <p class="caption">8 secrets, known only to the signer</p>
-      <p class="hexline">revealed secret {{ ix[0] }} = <span class="revsec">{{ a.pick === null || a.pick >= 3 ? hex(sig[0].secret) : '\u00a0' }}</span></p>
-      <p class="hexline">leaf {{ ix[0] }} = <Call v-if="c.at === 'chk'" :c="c" /><span v-else class="chkval">{{ a.pick === null || a.pick >= 4 ? hex(trees[0][0][ix[0]]) : c.tmp.chk ?? '\u00a0' }}</span></p>
+      <p class="caption"><Txt k="fors.pick.caption" /></p>
+      <p class="hexline"><Txt k="fors.pick.secretIs" :v="{ i: ix[0] }"><template #value><span class="revsec">{{ a.pick === null || a.pick >= 3 ? hex(sig[0].secret) : '\u00a0' }}</span></template></Txt></p>
+      <p class="hexline"><Txt k="fors.one.leafIs" :v="{ i: ix[0] }"><template #value><Call v-if="c.at === 'chk'" :c="c" /><span v-else class="chkval">{{ a.pick === null || a.pick >= 4 ? hex(trees[0][0][ix[0]]) : c.tmp.chk ?? '\u00a0' }}</span></template></Txt></p>
       <Talk v-if="a.pick !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'bits'">The first 3 bits of the digest are <b>{{ grp(0) }}</b>, which is the number <b>{{ ix[0] }}</b>. They point at box <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[0] + '&quot;]'" data-nth="0">{{ ix[0] }}</b> at the bottom.</template>
-        <template v-else-if="t.k === 'flip'">Click one of the 3 highlighted bits to flip it.</template>
-        <template v-else-if="t.k === 'flipped'">Now they are <b>{{ shownBits.slice(0, 3).join('') }}</b>, which is <b>{{ pickIx }}</b>, so another box is picked. A different message has different bits and reveals different secrets.</template>
-        <template v-else-if="t.k === 'reveal'">The signer reveals the secret behind that box. The message did not create it, the message only chose which of the eight to reveal.</template>
-        <template v-else-if="t.k === 'check'">Anyone can hash the revealed secret and get box <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[0] + '&quot;]'" data-nth="0">{{ ix[0] }}</b>. That shows it is the right secret.</template>
-        <template v-else-if="t.k === 'path'">The signer adds the 3 hashes beside the path, so the box can be tied to the root.</template>
+        <template v-if="t.k === 'bits'"><Txt k="fors.pick.bits" :v="{ bits: grp(0), n: ix[0] }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[0] + '&quot;]', 'data-nth': 0 } }" /></template>
+        <template v-else-if="t.k === 'flip'"><Txt k="fors.pick.flip" /></template>
+        <template v-else-if="t.k === 'flipped'"><Txt k="fors.pick.flipped" :v="{ bits: shownBits.slice(0, 3).join(''), n: pickIx }" /></template>
+        <template v-else-if="t.k === 'reveal'"><Txt k="fors.pick.reveal" /></template>
+        <template v-else-if="t.k === 'check'"><Txt k="fors.pick.check" :v="{ n: ix[0] }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[0] + '&quot;]', 'data-nth': 0 } }" /></template>
+        <template v-else-if="t.k === 'path'"><Txt k="fors.pick.path" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The bits <b>{{ grp(0) }}</b> = <b>{{ ix[0] }}</b> pick the secret to reveal. Its hash is box <b>{{ ix[0] }}</b>, and 3 hashes tie that box to the root.</p>
+      <p v-else class="narr"><Txt k="fors.pick.summary" :v="{ bits: grp(0), n: ix[0] }" /></p>
     </template>
 
     <template #forest>
-      <div class="bitrow groups" role="group" :aria-label="'First bits of the digest: ' + fbits.join('')">
-        <span v-for="g in 4" :key="g" class="bgrp"><component :is="a.trees === null ? 'button' : 'i'" v-for="j in 3" :key="j" class="bit" :class="{ cur: a.grp === g - 1 }" :aria-label="a.trees === null ? 'Flip bit ' + (g * 3 + j - 3) : null" @click="flipAny(g * 3 + j - 4)">{{ fbits[g * 3 + j - 4] }}</component></span>
+      <div class="bitrow groups" role="group" :aria-label="txt('fors.bitsLabel', { bits: fbits.join('') })">
+        <span v-for="g in 4" :key="g" class="bgrp"><component :is="a.trees === null ? 'button' : 'i'" v-for="j in 3" :key="j" class="bit" :class="{ cur: a.grp === g - 1 }" :aria-label="a.trees === null ? txt('fors.flipLabel', { i: g * 3 + j - 3 }) : null" @click="flipAny(g * 3 + j - 4)">{{ fbits[g * 3 + j - 4] }}</component></span>
       </div>
       <div class="forest">
         <div v-for="(lv, g) in trees" :key="g">
@@ -248,16 +251,16 @@ const verCls = g => (l, i) => (onPath(g, l, i) ? 'calc' : isSib(g, l, i) ? 'sib'
         </div>
       </div>
       <Talk v-if="a.trees !== null" :wait="t.wait" :button="!t.quiz" @go="talk.go()">
-        <template v-if="t.k === 'again'">Three bits only cover a small part of the digest. Every further group of 3 bits picks a secret in the next tree.</template>
-        <template v-else-if="t.k === 'second'">The next 3 bits are <b>{{ grp(1) }}</b> = <b>{{ ix[1] }}</b>, so the second tree reveals its secret <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[1] + '&quot;]'" data-nth="1">{{ ix[1] }}</b>.</template>
-        <template v-else-if="t.k === 'quiz'">The next 3 bits are <b>{{ grp(2) }}</b> = <b>{{ ix[2] }}</b>. In the third tree, click the numbered box whose secret is revealed.<template v-if="t.wrong !== null">{{ ' ' }}<span class="no">Not that one, try again.</span></template></template>
-        <template v-else-if="t.k === 'right'">Right, <b>{{ grp(2) }}</b> is <b>{{ ix[2] }}</b>. The last tree does the same with the bits <b>{{ grp(3) }}</b>.</template>
-        <template v-else-if="t.k === 'sig'">The signature is these 4 secrets, each with its 3 hashes.</template>
-        <template v-else-if="t.k === 'few'">Every signature gives away one secret per tree. A forger needs a digest that points only at secrets already given away, which stays unlikely for a few signatures. So one forest may sign a few messages, not many.</template>
+        <template v-if="t.k === 'again'"><Txt k="fors.forest.again" /></template>
+        <template v-else-if="t.k === 'second'"><Txt k="fors.forest.second" :v="{ bits: grp(1), n: ix[1] }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + ix[1] + '&quot;]', 'data-nth': 1 } }" /></template>
+        <template v-else-if="t.k === 'quiz'"><Txt :k="t.wrong === null ? 'fors.forest.quiz' : 'fors.forest.quizWrong'" :v="{ bits: grp(2), n: ix[2] }" /></template>
+        <template v-else-if="t.k === 'right'"><Txt k="fors.forest.right" :v="{ bits: grp(2), n: ix[2], lastBits: grp(3) }" /></template>
+        <template v-else-if="t.k === 'sig'"><Txt k="fors.forest.sig" /></template>
+        <template v-else-if="t.k === 'few'"><Txt k="fors.forest.few" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The signature is 4 secrets, each with 3 hashes. One forest may sign a few messages, not many.</p>
-      <p v-if="a.trees === null" class="note">Click any bit to flip it and see another secret picked.</p>
+      <p v-else class="narr"><Txt k="fors.forest.summary" /></p>
+      <p v-if="a.trees === null" class="note"><Txt k="fors.forest.note" /></p>
     </template>
 
     <template #verify>
@@ -267,16 +270,16 @@ const verCls = g => (l, i) => (onPath(g, l, i) ? 'calc' : isSib(g, l, i) ? 'sib'
           <Tree mini :gap="36" :lv="lv" :text="verText(g)" :cls="verCls(g)" :way="{ leaf: ix[g], to: a.climb === null ? 3 : Math.max(0, a.climb), still: true }" />
         </div>
       </div>
-      <p class="hexline">H(roots) = <Call v-if="c.at === 'vpk'" :c="c" /><span v-else class="pkval">{{ a.vpk === null || a.vpk ? hex(v.pk) : c.tmp.vpk ?? ' ' }}</span></p>
+      <p class="hexline"><Txt k="fors.verify.rootsHash"><template #value><Call v-if="c.at === 'vpk'" :c="c" /><span v-else class="pkval">{{ a.vpk === null || a.vpk ? hex(v.pk) : c.tmp.vpk ?? ' ' }}</span></template></Txt></p>
       <Talk v-if="a.climb !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'start'">The verifier computes the same bits from the message, hashes each revealed secret, and climbs each tree with its 3 hashes.</template>
-        <template v-else-if="t.k === 'roots'">The four roots it found are hashed together.</template>
-        <template v-else-if="t.k === 'match'">The result is <b>{{ hex(v.pk).slice(0, 8) }}…</b>, the same as the public key.</template>
+        <template v-if="t.k === 'start'"><Txt k="fors.verify.start" /></template>
+        <template v-else-if="t.k === 'roots'"><Txt k="fors.verify.roots" /></template>
+        <template v-else-if="t.k === 'match'"><Txt k="fors.verify.match" :v="{ hash: hex(v.pk).slice(0, 8) }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
       <div v-else class="verdict px" :class="{ bad: !v.ok }" role="status">
-        <b>{{ v.ok ? 'VALID' : 'INVALID' }}</b>
-        <span>The four rebuilt roots hash to the public key.</span>
+        <b>{{ txt(v.ok ? 'common.valid' : 'common.invalid') }}</b>
+        <span><Txt k="fors.verify.verdict" /></span>
       </div>
     </template>
   </StepPage>

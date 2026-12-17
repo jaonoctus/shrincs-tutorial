@@ -11,6 +11,8 @@ import Tree from '../components/Tree.vue'
 import HyperMap from '../components/HyperMap.vue'
 import HyperPath from '../components/HyperPath.vue'
 import SegBar from '../components/SegBar.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const props = defineProps({ msg: String, part: String })
 const msg = inject('msg')
@@ -30,15 +32,15 @@ const s4 = x => hex(x).slice(0, 4) + '…'
 // Part one: the two ideas a hypertree is made of. Part two: the hypertree, and signing with it.
 const STEPS = {
   one: [
-    { k: 'ends', title: 'One hash for all the chain ends', action: 'hash' },
-    { k: 'keys', title: 'A tree whose leaves are one-time public keys', action: 'show' },
-    { k: 'link', title: 'A key can sign the root of another tree', action: 'link' },
+    { k: 'ends', ...txt('hypertree.steps.ends') },
+    { k: 'keys', ...txt('hypertree.steps.keys') },
+    { k: 'link', ...txt('hypertree.steps.link') },
   ],
   all: [
-    { k: 'grow', title: 'Three layers of small trees', action: 'grow' },
-    { k: 'forests', title: 'Every key at the bottom signs a forest', action: 'plant' },
-    { k: 'sign', title: 'The message picks its forest', action: 'sign', msg: true },
-    { k: 'verify', title: 'Verify by climbing to the top root', action: 'verify' },
+    { k: 'grow', ...txt('hypertree.steps.grow') },
+    { k: 'forests', ...txt('hypertree.steps.forests') },
+    { k: 'sign', ...txt('hypertree.steps.sign'), msg: true },
+    { k: 'verify', ...txt('hypertree.steps.verify') },
   ],
 }
 const phase = ref('one')
@@ -59,7 +61,7 @@ async function play(k, live) {
   if (k === 'ends') {
     if (!await ask('e1')) return
     const cells = body('ends')?.querySelectorAll('.ends span') ?? [], e = ends.value
-    if (!await calc.run({ id: 'ends', fn: 'H', hold: ['end 0', 'end 1', '…', 'end 34'], from: [cells[0], cells[1], cells[17], cells[34]], text: [s4(e[0]), s4(e[1]), '…', s4(e[34])], target: hex(all.value[0][0][0][0]), live })) return
+    if (!await calc.run({ id: 'ends', fn: 'H', hold: [0, 1, null, 34].map(i => (i === null ? '…' : txt('hypertree.ends.endN', { i }))), from: [cells[0], cells[1], cells[17], cells[34]], text: [s4(e[0]), s4(e[1]), '…', s4(e[34])], target: hex(all.value[0][0][0][0]), live })) return
     a.e = 1
     if (!await ask('e2')) return
     a.e = null
@@ -159,113 +161,113 @@ const verText = (k, T) => (l, i, x) => (T === path.value[k].tree && at('v', need
 const verCls = (k, T) => (l, i) => (T !== path.value[k].tree || !at('v', need(k)) ? '' : onPath(k, l, i) ? (k === 0 && l === 2 && at('v', 5) ? 'rev' : 'calc') : isSib(k, l, i) ? 'sib' : '')
 // what the verifier has worked out so far
 const reached = computed(() => {
-  if (!at('v', 1)) return ['', ' ']
-  if (!at('v', 2)) return ['forest public key', hex(v.value.forsPk)]
+  if (!at('v', 1)) return '\u00a0'
+  if (!at('v', 2)) return txt('hypertree.verify.reached.forest', { value: hex(v.value.forsPk) })
   const n = a.v === null ? 3 : Math.min(a.v, 4) - 1 // how many layers climbed
-  return [['bottom tree root', 'middle tree root', 'top root'][n - 1], hex(v.value.steps[n - 1].nodes[2])]
+  return txt(`hypertree.verify.reached.${['bottom', 'middle', 'top'][n - 1]}`, { value: hex(v.value.steps[n - 1].nodes[2]) })
 })
 </script>
 
 <template>
-  <StepPage ref="page" id="hypertree" :last="phase === 'all'" n="6" title="Hypertrees and SLH-DSA" hello="The hypertree is from 2015. It became a standard in 2024." :steps="steps" :prime="prime" :play="play" @reset="reset">
+  <StepPage ref="page" id="hypertree" :last="phase === 'all'" n="6" :title="txt('hypertree.title')" :hello="txt('hypertree.hello')" :steps="steps" :prime="prime" :play="play" @reset="reset">
     <template #ends>
-      <div class="ends" role="group" aria-label="The ends of 35 chains"><span v-for="(x, i) in ends" :key="i">{{ s4(x) }}</span></div>
-      <p class="hexline">one-time public key = <Call v-if="c.at === 'ends'" :c="c" /><template v-else>{{ at('e', 1) ? hex(all[0][0][0][0]) : c.tmp.ends ?? '\u00a0' }}</template></p>
+      <div class="ends" role="group" :aria-label="txt('hypertree.ends.groupLabel')"><span v-for="(x, i) in ends" :key="i">{{ s4(x) }}</span></div>
+      <p class="hexline"><Txt k="hypertree.ends.publicKey"><template #value><Call v-if="c.at === 'ends'" :c="c" /><template v-else>{{ at('e', 1) ? hex(all[0][0][0][0]) : c.tmp.ends ?? '\u00a0' }}</template></template></Txt></p>
       <Talk v-if="a.e !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'e1'">These are the ends of the 35 chains of one Winternitz key. Keeping all of them for every key would take a lot of room.</template>
-        <template v-else-if="t.k === 'e2'">One hash now stands for the whole key. A verifier who works out the 35 ends can hash them and get the same value.</template>
+        <template v-if="t.k === 'e1'"><Txt k="hypertree.ends.e1" /></template>
+        <template v-else-if="t.k === 'e2'"><Txt k="hypertree.ends.e2" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The hash of its 35 chain ends is the one-time public key, a single value.</p>
+      <p v-else class="narr"><Txt k="hypertree.ends.summary" /></p>
     </template>
 
     <template #keys>
       <Tree :lv="all[0][0]" :cls="(l, i) => (!at('k', 1) ? '' : l === 0 && i === 1 ? 'rev' : (l === 0 && i === 0) || (l === 1 && i === 1) ? 'sib' : '')" :way="at('k', 1) ? { leaf: 1, to: 2 } : null" />
       <Talk v-if="a.k !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'k1'">Each box at the bottom of this tree is a one-time public key. The root stands for all 4 of them, so the root is one public key for 4 one-time keys.</template>
-        <template v-else-if="t.k === 'k2'">A signature made with key <b>1</b> comes with that key's proof of inclusion. Whoever knows the root can check both.</template>
-        <template v-else-if="t.k === 'k3'">Each key signs once, so this root is good for 4 signatures. Many more keys would mean one very big tree, and the signer would have to build all of it.</template>
+        <template v-if="t.k === 'k1'"><Txt k="hypertree.keys.k1" /></template>
+        <template v-else-if="t.k === 'k2'"><Txt k="hypertree.keys.k2" /></template>
+        <template v-else-if="t.k === 'k3'"><Txt k="hypertree.keys.k3" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">One root for 4 one-time keys. A signature is a one-time signature plus that key's proof of inclusion.</p>
+      <p v-else class="narr"><Txt k="hypertree.keys.summary" /></p>
     </template>
 
     <template #link>
-      <p class="caption">a tree of 4 one-time keys</p>
+      <p class="caption"><Txt k="hypertree.link.caption" /></p>
       <Tree :lv="all[0][0]" :cls="(l, i) => (l === 0 && i === 0 && at('link', 2) ? 'rev' : '')" />
-      <p class="hexline">key 0 signs <span class="sgn">{{ at('link', 2) ? s4(all[1][0][2][0]) : ' ' }}</span></p>
-      <p class="caption">a second tree, with 4 keys of its own</p>
+      <p class="hexline"><Txt k="hypertree.link.signs"><template #value><span class="sgn">{{ at('link', 2) ? s4(all[1][0][2][0]) : ' ' }}</span></template></Txt></p>
+      <p class="caption"><Txt k="hypertree.link.caption2" /></p>
       <Tree :lv="all[1][0]" :text="(l, i, x) => (at('link', 1) ? hex(x).slice(0, 4) : null)" :cls="(l) => (l === 2 && at('link', 1) ? 'rev' : '')" />
       <Talk v-if="a.link !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'l1'">Here is a second tree, with 4 one-time keys of its own and its own root.</template>
-        <template v-else-if="t.k === 'l2'">Key <b>0</b> of the first tree signs that root, not a message. Whoever trusts the top root can now trust the second tree's keys too.</template>
-        <template v-else-if="t.k === 'l3'">With a tree like that under every key, one root stands for 16 keys, and no tree is bigger than 4.</template>
+        <template v-if="t.k === 'l1'"><Txt k="hypertree.link.l1" /></template>
+        <template v-else-if="t.k === 'l2'"><Txt k="hypertree.link.l2" /></template>
+        <template v-else-if="t.k === 'l3'"><Txt k="hypertree.link.l3" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">A one-time key signs the root of another tree, so the top root vouches for the keys of both.</p>
+      <p v-else class="narr"><Txt k="hypertree.link.summary" /></p>
     </template>
 
     <template #grow>
       <HyperMap :all="all" :shown="k => at('grow', k + 1)" :forests="false" :cls="k => l => (k === 0 && l === 2 ? 'rev' : '')" />
       <Talk v-if="a.grow !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'g1'">The top tree has 4 one-time keys. Its root, the highlighted one, is the public key.</template>
-        <template v-else-if="t.k === 'g2'">Each of those keys signs the root of the tree drawn under it. That makes 4 more trees and 16 keys.</template>
-        <template v-else-if="t.k === 'g3'">One layer further down there are 16 trees and 64 keys. All 64 are vouched for by the one root at the top.</template>
-        <template v-else-if="t.k === 'g4'">This stack of trees is called a hypertree. No tree in it has more than 4 keys, and each one can be rebuilt from the seed when it is needed.</template>
-        <template v-else-if="t.k === 'g5'">The one drawn here is small so that it fits on the page. SLH-DSA-SHA2-128s has 7 layers, and each of its trees has 512 keys.</template>
+        <template v-if="t.k === 'g1'"><Txt k="hypertree.grow.g1" /></template>
+        <template v-else-if="t.k === 'g2'"><Txt k="hypertree.grow.g2" /></template>
+        <template v-else-if="t.k === 'g3'"><Txt k="hypertree.grow.g3" /></template>
+        <template v-else-if="t.k === 'g4'"><Txt k="hypertree.grow.g4" /></template>
+        <template v-else-if="t.k === 'g5'"><Txt k="hypertree.grow.g5" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Here one root at the top stands for 64 keys at the bottom, through 3 layers of 4 keys. SLH-DSA-SHA2-128s has 7 layers of 512 keys.</p>
+      <p v-else class="narr"><Txt k="hypertree.grow.summary" /></p>
     </template>
 
     <template #forests>
       <HyperMap :all="all" :forests="at('f', 1)" :cls="k => l => (k === 0 && l === 2 ? 'rev' : '')" />
       <Talk v-if="a.f !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'f1'">Each of the 64 keys at the bottom signs the public key of one forest. A forest is what signs a message.</template>
-        <template v-else-if="t.k === 'f2'">One forest can sign only a few messages. With many forests, and a different one used each time, no forest is used too often. There are 64 here, and about 2⁶³ in SLH-DSA-SHA2-128s.</template>
+        <template v-if="t.k === 'f1'"><Txt k="hypertree.forests.f1" /></template>
+        <template v-else-if="t.k === 'f2'"><Txt k="hypertree.forests.f2" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The 64 forests drawn here sign the messages, where SLH-DSA-SHA2-128s has about 2⁶³. The top root vouches for each of them through one one-time signature per layer.</p>
+      <p v-else class="narr"><Txt k="hypertree.forests.summary" /></p>
     </template>
 
     <template #sign>
       <HyperMap v-if="a.s !== null && a.s < 2" :all="all" :cls="signCls" :dim="signDim" :tick="signTick" :forest="signForest" />
       <HyperPath v-else :layers="layers" :forest="idx" :shown="k => k === 3 || at('s', need(k))" :cls="k => signCls(k, path[k].tree)" :link="k => at('s', need(k))" :way="k => at('s', need(k))" />
       <Talk v-if="a.s !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 's1'">A hash of the message is turned into a number from 0 to 63. For this message it is <b>{{ idx }}</b>, so forest <b>{{ idx }}</b> signs it.</template>
-        <template v-else-if="t.k === 's2'">Nothing was counted or remembered to choose that forest. This is why the signer keeps no record of what it has used.</template>
-        <template v-else-if="t.k === 's3'">Key <b>{{ path[2].leaf }}</b> of the tree above signs that forest's public key.</template>
-        <template v-else-if="t.k === 's4'">That tree's root is signed by a key one layer up, and that tree's root by a key of the top tree.</template>
-        <template v-else-if="t.k === 's5'">The signature is the forest's signature plus, for each of the 3 layers, a one-time signature and its proof of inclusion.</template>
+        <template v-if="t.k === 's1'"><Txt k="hypertree.sign.s1" :v="{ forest: idx }" /></template>
+        <template v-else-if="t.k === 's2'"><Txt k="hypertree.sign.s2" /></template>
+        <template v-else-if="t.k === 's3'"><Txt k="hypertree.sign.s3" :v="{ key: path[2].leaf }" /></template>
+        <template v-else-if="t.k === 's4'"><Txt k="hypertree.sign.s4" /></template>
+        <template v-else-if="t.k === 's5'"><Txt k="hypertree.sign.s5" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Forest <b>{{ idx }}</b> signs the message, and one key in each layer signs what is below it. A different message picks a different forest.</p>
+      <p v-else class="narr"><Txt k="hypertree.sign.summary" :v="{ forest: idx }" /></p>
     </template>
 
     <template #verify>
       <HyperPath :layers="layers" :forest="idx" :shown="k => at('v', k === 3 ? 1 : need(k))" :text="k => verText(k, path[k].tree)" :cls="k => verCls(k, path[k].tree)" :link="k => at('v', need(k))" :way="k => at('v', need(k))" />
-      <p class="hexline">{{ reached[0] }}{{ reached[0] ? ' = ' : '' }}{{ reached[1] }}</p>
+      <p class="hexline">{{ reached }}</p>
       <Talk v-if="a.v !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'v1'">The verifier has the message, the signature and the public key. It computes the same number, <b>{{ idx }}</b>, so it knows which forest and which keys were used.</template>
-        <template v-else-if="t.k === 'v2'">From the forest's signature it rebuilds that forest's public key.</template>
-        <template v-else-if="t.k === 'v3'">The one-time signature on that public key gives back the key that made it, a leaf of a bottom tree. Its proof of inclusion leads to that tree's root.</template>
-        <template v-else-if="t.k === 'v4'">The same two moves, twice more, reach the root of the top tree.</template>
-        <template v-else-if="t.k === 'v5'">That root is <b>{{ s4(v.steps[2].nodes[2]) }}</b>, the same as the public key.</template>
+        <template v-if="t.k === 'v1'"><Txt k="hypertree.verify.v1" :v="{ forest: idx }" /></template>
+        <template v-else-if="t.k === 'v2'"><Txt k="hypertree.verify.v2" /></template>
+        <template v-else-if="t.k === 'v3'"><Txt k="hypertree.verify.v3" /></template>
+        <template v-else-if="t.k === 'v4'"><Txt k="hypertree.verify.v4" /></template>
+        <template v-else-if="t.k === 'v5'"><Txt k="hypertree.verify.v5" :v="{ root: s4(v.steps[2].nodes[2]) }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
       <div v-else class="verdict px" :class="{ bad: !v.ok }" role="status">
-        <b>{{ v.ok ? 'VALID' : 'INVALID' }}</b>
-        <span>Climbing three layers from forest {{ idx }} ends on the public key.</span>
+        <b>{{ txt(v.ok ? 'common.valid' : 'common.invalid') }}</b>
+        <span><Txt k="hypertree.verify.verdict" :v="{ forest: idx }" /></span>
       </div>
       <template v-if="a.v === null">
-        <SegBar title="SLH-DSA-SHA2-128s, real size" :total="7856" :scale="7856" :parts="[['randomizer', 16, 'g1'], ['forest', 2912, 'g2'], ['hypertree', 4928, 'g3']]" />
+        <SegBar :title="txt('hypertree.verify.size.title')" :total="7856" :scale="7856" :parts="[[txt('hypertree.verify.size.randomizer'), 16, 'g1'], [txt('hypertree.verify.size.forest'), 2912, 'g2'], [txt('hypertree.verify.size.hypertree'), 4928, 'g3']]" />
       </template>
     </template>
 
     <template #after="{ shown, ready }">
       <div v-if="phase === 'one' && shown >= 3 && ready" v-write class="gotcha">
-        <p>That was two trees. Stacked in layers, the same idea reaches a very large number of keys.</p>
-        <button type="button" class="btn px on" @click="goto('slh-dsa')">Gotcha</button>
+        <p>{{ txt('hypertree.after') }}</p>
+        <button type="button" class="btn px on" @click="goto('slh-dsa')">{{ txt('common.gotcha') }}</button>
       </div>
     </template>
   </StepPage>

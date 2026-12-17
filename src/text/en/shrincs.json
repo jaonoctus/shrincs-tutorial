@@ -1,0 +1,78 @@
+{
+  "title": "SHRINCS",
+  "hello": "2025. This is the new one, a proposal from Blockstream Research.",
+  "steps": {
+    "two": {
+      "title": "Two ways to sign, one public key",
+      "action": "show"
+    },
+    "lean": {
+      "title": "In a lopsided tree the first keys have the shortest paths",
+      "action": "compare"
+    },
+    "sign": {
+      "title": "Sign with the counter, or without it",
+      "action": "sign"
+    },
+    "verify": {
+      "title": "Verify against the matching root",
+      "action": "verify"
+    }
+  },
+  "two": {
+    "t1": "A tree of one-time keys gives small signatures, but the signer must never lose count of the keys it has used.",
+    "t2": "A hypertree needs no counter, but its signatures are large.",
+    "t3": "SHRINCS keeps both, and calls a signature from the hypertree a recovery signature. Its public key holds the two roots, next to a public seed.",
+    "summary": "One public key holds two roots. One is a tree of one-time keys for small signatures, the other a hypertree for recovery signatures, which need no counter.",
+    "publicKey": "public key = seed ‖ <hyperRoot>{hyper}</hyperRoot> ‖ <leanRoot>{lean}</leanRoot>",
+    "publicKeySize": "public key = seed ‖ <hyperRoot>{hyper}</hyperRoot> ‖ <leanRoot>{lean}</leanRoot> = 48 bytes",
+    "hyperRoot": "hypertree root",
+    "leanRoot": "tree root"
+  },
+  "lean": {
+    "groupLabel": "The shape of the tree",
+    "u0": "In a balanced tree every key needs the same number of hashes to reach the root. With 8 keys that is <b>3</b>.",
+    "u1": "In a lopsided tree key <b>0</b> hangs right under the root and needs only <b>1</b>.",
+    "u2": "Each later key sits one level deeper and needs one more hash. So the first signature is the smallest, <b>548</b> bytes, and each one after is <b>16</b> bytes bigger.",
+    "summary": "Every key needs the same 3 hashes, so every signature is <b>{bytes}</b> bytes.",
+    "summary2": "The first signature is the smallest, <b>548</b> bytes. Each one after is <b>16</b> bytes bigger.",
+    "note": "Click a key to see the hashes its signature needs.",
+    "balanced": "Balanced",
+    "lopsided": "Lopsided",
+    "needsWait": "key {key} needs",
+    "needs": {
+      "one": "key {key} needs {n} hash",
+      "other": "key {key} needs {n} hashes"
+    },
+    "needsBytes": {
+      "one": "key {key} needs {n} hash, {bytes} bytes",
+      "other": "key {key} needs {n} hashes, {bytes} bytes"
+    }
+  },
+  "sign": {
+    "groupLabel": "Does the signer still have its counter",
+    "s1": "A device that has kept its counter signs with the next unused key of the lopsided tree. For the first message that is key <b>0</b>, at <b>548</b> bytes.",
+    "s2": "A wallet restored from its seed words has no counter. It cannot know which keys are used up, so it makes a recovery signature, at <b>{bytes}</b> bytes.",
+    "summary": "Small signatures while the counter is safe, and a larger recovery signature that always works when it is not. The seed words alone are enough to keep signing.",
+    "kept": "Counter kept",
+    "lost": "Counter lost",
+    "small": {
+      "title": "With a trusted counter (key 0 of the lopsided tree)",
+      "header": "header and counter",
+      "chains": "32 chain values",
+      "path": "1 hash"
+    },
+    "recovery": {
+      "title": "Recovery signature (the hypertree)",
+      "header": "header",
+      "forest": "forest",
+      "hypertree": "hypertree"
+    }
+  },
+  "verify": {
+    "v1": "The first byte of a signature says which kind it is. That tells the verifier which tree to climb.",
+    "v2": "This signature was made with key <b>0</b> of the lopsided tree. The root it leads to is in the public key.",
+    "v3": "This one is a recovery signature. It climbs the hypertree and ends on the other root.",
+    "verdict": "Both kinds of signature verify under the same 48-byte public key."
+  }
+}

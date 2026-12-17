@@ -1,0 +1,24 @@
+{
+  "title": "The message and its digest",
+  "hello": [
+    "Let's name things.",
+    "The input of a hash function is often called the preimage.",
+    "The output is often called the digest.",
+    "Digests can have other names, but more on that later.",
+    "Can you type something for me?"
+  ],
+  "steps": {
+    "hash": {
+      "title": "Hash it with SHA-256 to get the digest",
+      "action": "hash"
+    },
+    "bits": {
+      "title": "The digest, as bits",
+      "action": "split into bits"
+    }
+  },
+  "message": "message",
+  "hashNote": "The result is always 32 bytes, whatever the length of the message. It is called the digest.",
+  "bitsNote": "32 bytes are 256 bits. Every hex digit becomes four bits.",
+  "bitsLabel": "Digest bits: {bits}"
+}

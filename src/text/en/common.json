@@ -1,0 +1,39 @@
+{
+  "gotcha": "Gotcha",
+  "reset": "Reset",
+  "message": "Message",
+  "messagePlaceholder": "type here",
+  "digestIs": "digest = {value}",
+  "digestTitle": "See how the digest is computed",
+  "secret": "secret",
+  "valid": "VALID",
+  "invalid": "INVALID",
+  "bytes": "{n} B",
+  "bytesLong": "{n} bytes",
+  "part": "{name} {size}",
+  "partTitle": "{name}: {size}",
+  "theme": {
+    "light": "Switch to light mode",
+    "dark": "Switch to dark mode"
+  },
+  "debug": {
+    "label": "debug mode",
+    "title": "Click a step's number to skip to it or play it again. Left and right arrow keys move one animation at a time."
+  },
+  "guide": {
+    "label": "Guide",
+    "avatar": "The author, as a pixel character",
+    "says": "{name}:",
+    "turn": "Your turn!",
+    "poked": "DON'T TOUCH ME, *bobba*!",
+    "hurried": [
+      "Why so anxious? *bobba*",
+      "The hashes are not going anywhere."
+    ]
+  },
+  "gameOver": {
+    "label": "Game over",
+    "title": "GAME OVER",
+    "retry": "Retry"
+  }
+}

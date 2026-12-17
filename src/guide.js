@@ -1,12 +1,14 @@
 import { reactive } from 'vue'
 import { nav } from './nav.js'
+import { txt } from './text/index.js'
 // The guide: the author's character, standing in the middle of the window while it has something to say.
 // here: the character is on the page. typing: the small "..." bubble is in front of its mouth, before it speaks.
 // text: the line being said. lines: what it has said since it arrived, the newest last (they pile up over its head, as chat does in Habbo).
 // talking: the mouth is moving (only once the text is up).
 // over: the "Game Over" screen is up (the easter egg's ending).
 // greeted: the opening chat has been through once (while the page stays loaded).
-export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, over: false })
+// stage: the opening chat is on, and the page is kept empty for it (only header and footer stay).
+export const guide = reactive({ here: false, typing: false, text: null, lines: [], talking: false, greeted: false, stage: false, over: false })
 let done = null, timers = [], n = 0
 // Expert mode moves through the lines by hand (see skip, back, reopen).
 let quick = false // the next line is up at once: the character does not stand alone first, and there is no "..."
@@ -67,14 +69,14 @@ let poked = false // not remembered: after a refresh the first click counts agai
 export function poke() {
   if (poked || !guide.here) return
   poked = true
-  rage("DON'T TOUCH ME, *bobba*!")
+  rage(txt('common.guide.poked'))
 }
 // The other way to get there: trying to hurry a line along (Return, Space, or a click on a bubble or on an empty part
 // of the page). That one is not only the first time.
 const HURRY = false // switched off for now: hurrying a line does nothing
 function hurried() {
   if (!HURRY || !done || guide.over || !guide.here) return false
-  rage('Why so anxious? *bobba*', 'The hashes are not going anywhere.')
+  rage(...txt('common.guide.hurried'))
   return true
 }
 export const IRIS = 2700 // how long the circle takes to close on the character, its stop included
@@ -167,7 +169,7 @@ export function reopen() {
 export function hush() { stop(); const d = done; done = null; now = null; run = null; leave(true); d?.(false) }
 // A page's asides: tell(key, ...lines) says them once, for as long as the page stays loaded.
 // What the character says when it hands a step over to the reader, on every page that has such a moment.
-export const TURN = 'Your turn!'
+export const TURN = txt('common.guide.turn')
 
 export function useAsides() {
   const told = new Set()

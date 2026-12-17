@@ -1,4 +1,5 @@
 <script setup>
+import { txt } from '../text/index.js'
 // A lopsided tree of 8 keys: key 0 hangs right under the root, every later key one level deeper.
 // built: how many levels are there, from the bottom up (8 = all, key 7 alone is 1). sel: the key whose way to the root is shown.
 const props = defineProps({ built: Number, sel: { type: Number, default: -1 }, pickable: Boolean })
@@ -20,7 +21,7 @@ const way = () => {
 </script>
 
 <template>
-  <div class="tree leantree" :style="{ height: H + 'px' }" role="group" aria-label="A lopsided tree. Key 0 hangs right under the root, each later key one level deeper.">
+  <div class="tree leantree" :style="{ height: H + 'px' }" role="group" :aria-label="txt('tree.lopsidedLabel')">
     <svg :viewBox="`0 0 100 ${H}`" preserveAspectRatio="none" aria-hidden="true">
       <template v-for="j in 7" :key="j">
         <path v-if="there(j - 1)" :d="edge(j - 1, keyAt(j - 1))" />
@@ -28,8 +29,8 @@ const way = () => {
       </template>
       <path v-for="(e, l) in way()" :key="'w' + sel + '-' + l" class="way" :style="{ '--l': l }" :d="e" />
     </svg>
-    <span v-for="j in 7" :key="'n' + j" class="tn" :class="[nodeCls(j - 1), { empty: !there(j - 1) }]" :style="{ left: nx(j - 1) + '%', top: (j - 1) * GAP + 'px' }">{{ there(j - 1) ? (j === 1 ? 'root' : 'hash') : ' ' }}</span>
+    <span v-for="j in 7" :key="'n' + j" class="tn" :class="[nodeCls(j - 1), { empty: !there(j - 1) }]" :style="{ left: nx(j - 1) + '%', top: (j - 1) * GAP + 'px' }">{{ there(j - 1) ? txt(j === 1 ? 'tree.root' : 'tree.hash') : ' ' }}</span>
     <component :is="pickable ? 'button' : 'span'" v-for="j in 8" :key="'k' + j" :type="pickable ? 'button' : null" class="tn" :class="[keyCls(j - 1), { empty: !there(j - 1), pickable }]"
-      :style="{ left: keyAt(j - 1).x + '%', top: keyAt(j - 1).y + 'px' }" @click="pickable && $emit('pick', j - 1)">{{ there(j - 1) ? 'key ' + (j - 1) : ' ' }}</component>
+      :style="{ left: keyAt(j - 1).x + '%', top: keyAt(j - 1).y + 'px' }" @click="pickable && $emit('pick', j - 1)">{{ there(j - 1) ? txt('tree.key', { i: j - 1 }) : ' ' }}</component>
   </div>
 </template>

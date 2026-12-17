@@ -1,0 +1,53 @@
+{
+  "title": "Cryptographic hash function",
+  "hello": [
+    "Next, let's talk about cryptographic hash functions!",
+    "Specifically a famous one that Bitcoin uses, SHA-256."
+  ],
+  "steps": {
+    "one": {
+      "title": "Any data in, fixed size out",
+      "action": "compute"
+    },
+    "two": {
+      "title": "Avalanche effect",
+      "action": "compute"
+    },
+    "back": {
+      "title": "One way",
+      "action": "guess the input"
+    }
+  },
+  "bar": {
+    "one": "This hash function turns data of any size into an output of fixed size.",
+    "two": "<change>One letter changed</change>, and <output>the output is completely different</output>.",
+    "hover": "Hover the mouse over any four bits to flip them back to their hexadecimal digit.",
+    "tap": "Click on any four bits to flip them back to their hexadecimal digit."
+  },
+  "back": {
+    "back": "There is no way back from the hash to the input."
+  },
+  "after": {
+    "two": [
+      "It's deterministic: same input, same output."
+    ],
+    "back": [
+      "Easy to compute, impossible to undo.",
+      "And finding two inputs with the same hash is practically impossible.",
+      "It's like making scrambled eggs. You cannot unscramble them."
+    ]
+  },
+  "example": "hello",
+  "exampleTypo": "hellp",
+  "exampleMore": ", this text can be as long as you want and the output still has the same size",
+  "binary": [
+    "That output is shown in hexadecimal.",
+    "We can see it in binary."
+  ],
+  "typo": [
+    "If we fix the typo, from \"{typo}\" back to \"{letter}\"..."
+  ],
+  "input": "input",
+  "inputIs": "input = {value}",
+  "outputLabel": "The output in binary: {bits}"
+}

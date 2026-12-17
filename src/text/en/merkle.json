@@ -1,0 +1,59 @@
+{
+  "title": "Merkle trees",
+  "hello": "1979 again. This is Ralph Merkle's tree.",
+  "steps": {
+    "cat": {
+      "title": "Two leaves, concatenated",
+      "action": "concatenate"
+    },
+    "pair": {
+      "title": "Hash the result to get the root",
+      "action": "hash"
+    },
+    "tree": {
+      "title": "Keep hashing pairs until one root is left",
+      "action": "build"
+    },
+    "sign": {
+      "title": "A proof of inclusion is the hashes beside a path",
+      "action": "prove"
+    },
+    "verify": {
+      "title": "Check the proof by climbing to the root",
+      "action": "check"
+    }
+  },
+  "cat": {
+    "note": "The right leaf is written straight after the left one.",
+    "preimage": "preimage = {value}"
+  },
+  "pair": {
+    "note": "One hash, the root, now stands for both leaves.",
+    "root": "root = {value}"
+  },
+  "tree": {
+    "root": "One root now stands for every leaf at the bottom. Change any leaf and the root changes.",
+    "hop": "Click the leaf <b>{leaf}…</b> to change it.",
+    "changed": "One leaf changed, and so did every hash above it, up to the root. With the old leaf back, the old root returns.",
+    "summary": "The root <b>{root}…</b> stands for every leaf at the bottom."
+  },
+  "sign": {
+    "key": "Someone who only knows the root wants proof that the first leaf, <point>{leaf}…</point>, is in the tree. Showing them every leaf would work, but there is a shorter way.",
+    "sib": "To get from that leaf to the root, they need the hash next to it, <point>{hash}…</point>.",
+    "rule": "With those two they can compute the node above. At every level they need one more hash, the neighbour of the node they just computed.",
+    "quiz": "Click the hash they need at the next level up.",
+    "right": "Right, <point>{hash}…</point> is the neighbour of the node above.",
+    "top": "One more level, and the next node up is the root. These 3 hashes, not every other leaf, are the proof of inclusion.",
+    "summary": "The proof of inclusion for the first leaf is the 3 hashes beside its path.",
+    "quizWrong": "Click the hash they need at the next level up. <no>Not that one, try again.</no>"
+  },
+  "verify": {
+    "leaf": "The checker has the root, the leaf <point>{leaf}…</point>, and the 3 hashes of the proof. Nothing else.",
+    "up": "Hashing the node together with its neighbour.",
+    "one": "That is the node above. The same step repeats until the top.",
+    "match": "The top node is <point>{root}…</point>, the same as the root. The leaf is in the tree.",
+    "verdict": "Climbing from the leaf with the 3 hashes of the proof ends on the root.",
+    "nodeAbove": "node above = {value}"
+  },
+  "after": "That was two leaves under one hash. The same step, repeated, puts any number of leaves under one root."
+}

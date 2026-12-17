@@ -12,6 +12,8 @@ import { nav } from '../nav.js'
 import { useSteps, sleep, halt, read, barText, circumscribe, indicate, calm, carry, lift, liftCells, liftRow, dropGhost, useTalk, fillRows, sweep, across } from '../steps.js'
 import Talk from '../components/Talk.vue'
 import MsgInput from '../components/MsgInput.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const props = defineProps({ msg: String, part: String })
 const shared = inject('msg') // the message every page shares; Reset empties it
@@ -43,7 +45,7 @@ async function rehash(live) {
   if (!line) return true
   const target = hex(dg.value), N = target.length
   line.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  redo.value = { arg: 'message', line: null, typed: 0, conv: 0 }
+  redo.value = { arg: txt('message.message'), line: null, typed: 0, conv: 0 }
   await sleep(900); if (!live()) return false
   // the message is carried from its box into the call
   await nextTick()
@@ -110,21 +112,21 @@ function unhover() { back.value = hov.value; hov.value = -1 }
 // is replaced by the real thing, done for every bit.
 const STEPS = {
   one: [
-    { k: 'secret', title: 'One secret is a random number', action: 'generate' },
-    { k: 'pub', title: 'Hash it to get its public value', action: 'hash' },
+    { k: 'secret', ...txt('lamport.steps.secret') },
+    { k: 'pub', ...txt('lamport.steps.pub') },
   ],
   all: [
-    { k: 'sk', title: 'The private key is two secrets for every bit', action: 'generate' },
-    { k: 'pk', title: 'The public key is the hash of every secret', action: 'hash' },
-    { k: 'sign', title: 'Sign by revealing one secret per bit', action: 'sign' },
-    { k: 'verify', title: 'Verify by hashing what was revealed', action: 'verify' },
+    { k: 'sk', ...txt('lamport.steps.sk') },
+    { k: 'pk', ...txt('lamport.steps.pk') },
+    { k: 'sign', ...txt('lamport.steps.sign') },
+    { k: 'verify', ...txt('lamport.steps.verify') },
   ],
   // After verifying: what a second signature with the same key gives away.
   twice: [
-    { k: 'first', title: 'The first signature revealed half of the private key', action: 'sign' },
-    { k: 'second', title: 'Sign a second message with the same key', action: 'sign' },
-    { k: 'forge', title: 'A forger signs a third message', action: 'forge' },
-    { k: 'grind', title: 'The forger tries many messages', action: 'grind' },
+    { k: 'first', ...txt('lamport.steps.first') },
+    { k: 'second', ...txt('lamport.steps.second') },
+    { k: 'forge', ...txt('lamport.steps.forge') },
+    { k: 'grind', ...txt('lamport.steps.grind') },
   ],
 }
 // The second message is typed on this page only. Its bits pick secrets from the same private key.
@@ -140,7 +142,7 @@ let m3 = null
 const bits3 = computed(() => bitsOf(digest(msg3.value)))
 const src3 = computed(() => bits3.value.map((b, i) => (bits.value[i] === b ? 1 : 0) + (bits2.value[i] === b ? 2 : 0)))
 const have3 = computed(() => src3.value.filter(Boolean).length)
-const FROM = ['missing', 'first signature', 'second signature', 'both signatures']
+const FROM = txt('lamport.forge.foundIn')
 const forgeBox = ref(null)
 // Grinding (optional): the forger adds random bytes to the end of its message and hashes again, over and over, and
 // keeps the try that misses the fewest secrets. It is cut short: GRIND_MS of trying, or GRIND_MAX tries.
@@ -152,13 +154,14 @@ const stopGrind = () => { gstop = true }
 function timeFor(n, rate) {
   let s = 2 ** n / rate
   const round = v => fmt(Number(v.toPrecision(2))) // two figures are plenty, and they keep the text still while the speed wobbles
-  if (s < 1) return 'less than a second'
-  for (const [k, name] of [[60, 'second'], [60, 'minute'], [24, 'hour'], [365.25, 'day']]) {
-    if (s < k) return 'about ' + round(s) + ' ' + name + (round(s) === '1' ? '' : 's')
+  const time = (unit, v) => txt(`lamport.time.${unit}`, { n: round(v) })
+  if (s < 1) return txt('lamport.time.instant')
+  for (const [k, unit] of [[60, 'second'], [60, 'minute'], [24, 'hour'], [365.25, 'day']]) {
+    if (s < k) return time(unit, s)
     s /= k
   }
-  for (const [k, name] of [[1e24, 'septillion'], [1e21, 'sextillion'], [1e18, 'quintillion'], [1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']]) if (s >= k) return 'about ' + round(s / k) + ' ' + name + ' years'
-  return 'about ' + round(s) + ' year' + (round(s) === '1' ? '' : 's')
+  for (const [k, unit] of [[1e24, 'septillion'], [1e21, 'sextillion'], [1e18, 'quintillion'], [1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']]) if (s >= k) return time(unit, s / k)
+  return time('year', s)
 }
 // The same time for one to four signatures made with the key. One signature hides a secret in all 128 bits; the two
 // made here left `same`; every further one halves that on average.
@@ -220,7 +223,7 @@ async function scramble(live = () => true) {
 // The hash starts as the call H(secret), swaps in the real secret, then resolves into its hash.
 async function pubAnim(live) {
   const secret = hex(first.value), target = hex(kp.value.pk[0][0])
-  a.arg = 'secret'
+  a.arg = txt('common.secret')
   await sleep(800); if (!live()) return
   // the secret from the step above is carried down into the call
   if (!await carry([{ from: el(numEl), to: el(pubSlot) }], live)) return
@@ -235,7 +238,7 @@ const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
   prime(n) {
     const k = keyOf(n)
     if (k === 'secret') a.num = rndHex(32)
-    else if (k === 'pub') a.arg = 'secret'
+    else if (k === 'pub') a.arg = txt('common.secret')
     else if (k === 'sk') a.gen = 0
     else if (k === 'pk') { a.hashedTo = 0; a.arg0 = ['s[0][0]', 's[0][1]'] }
     else if (k === 'sign') { a.sb = false; a.signed = 0; a.cur = null; a.pick = false; a.copied = false; a.copying = false }
@@ -261,7 +264,7 @@ const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
       if (!await talk.ask('s1', live)) return
       talk.say(null)
       // before the forger's step: the character sets the scene
-      if (live()) await tell('pretend', "Now let's pretend we are someone else.", 'All we saw were those two signatures.', "Let's try to impersonate the signer.")
+      if (live()) await tell('pretend', ...txt('lamport.second.told'))
       return
     }
     if (k === 'grind') {
@@ -270,7 +273,7 @@ const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
       talk.say('krun')
       if (!await grindRun(live)) return
       a.four = null
-      if (!await talk.ask('k1', live)) return
+      if (!await talk.ask(grind.value.miss === 0 ? 'kall' : 'k1', live)) return
       talk.say(null)
       return
     }
@@ -406,7 +409,7 @@ const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
       await sleep(400); if (!live()) return
       await fill(signBox, 'signed', SLOW + 2, live)
       // the character has a word about what was just done; the next step waits until it has finished
-      if (live()) await tell('signed', 'You just signed a message using nothing but a hash function.', '2,048 bytes for one signature. A Bitcoin signature today is 64.')
+      if (live()) await tell('signed', ...txt('lamport.sign.told'))
     } else if (k === 'verify') {
       // same shape as signing: bring in what the verifier has, check two rows, let the reader do one, then the rest
       const pause = async () => { a.vwait = true; await halt(r => { verGo = r }); a.vwait = false }
@@ -432,7 +435,7 @@ const { shown, ready, pipe, reveal, reset: resetSteps, state } = useSteps({
         }
         // the cell starts as the call H(signature); the row's signature value is carried into it, then it resolves
         const short = hex(sig.value[r]).slice(0, NV - 4) + '…'
-        a.varg = 'signature'
+        a.varg = txt('lamport.verify.signature')
         await sleep(900); if (!live()) return false
         await nextTick()
         if (!await carry([{ from: rowsOf(verBox)[r]?.querySelectorAll('td')[2], to: el(verBox)?.querySelector('.vslot'), text: short }], live)) return false
@@ -621,7 +624,7 @@ async function regen() {
   busy.value = true
   const free = holdScroll()
   try {
-    if (shown.value >= 2) a.arg = 'secret' // the hash waits in its opening frame
+    if (shown.value >= 2) a.arg = txt('common.secret') // the hash waits in its opening frame
     await scramble(live)
     if (live() && shown.value >= 2) { await sleep(400); if (live()) await pubAnim(live) }
   } finally { free() }
@@ -653,7 +656,7 @@ onActivated(async () => {
 async function hello(again = false) {
   if (again && (phase.value !== 'one' || shown.value > 0)) return
   hold.value = true
-  await chat(['Lamport is a digital signature scheme.', 'It relies solely on hash functions.', 'This one is from 1979!'], { reopen: () => hello(true) })
+  await chat(txt('lamport.hello'), { reopen: () => hello(true) })
   hold.value = false
 }
 onDeactivated(() => { hush(); hold.value = false })
@@ -666,7 +669,7 @@ function again() {
   phase.value = 'twice'
   // the part opens with a word from the character, the first time; its first step waits until that is over
   hold.value = true
-  transitionDone().then(() => tell('ots', 'This scheme is called a One-Time Signature (OTS).', 'Here we are going to understand why.')).then(() => {
+  transitionDone().then(() => tell('ots', ...txt('lamport.first.told'))).then(() => {
     hold.value = false
     if (phase.value === 'twice' && shown.value === 0 && shared.value) reveal(1) // opened straight at this part with no message yet: the first step waits for one to be typed
   })
@@ -718,49 +721,49 @@ function reset() {
 
 <template>
   <section id="lamport" class="card px">
-    <header class="card-h"><span class="num">1</span><h2>Lamport</h2></header>
+    <header class="card-h"><span class="num">1</span><h2>{{ txt('lamport.title') }}</h2></header>
     <ol ref="pipe" class="pipe">
       <li v-for="(st, ix) in steps" :key="st.k" :class="state(ix + 1)">
         <div class="steph">
           <h3>{{ st.title }}</h3>
           <button v-if="state(ix + 1) === 'next'" type="button" class="btn px sm on" :disabled="(hold && ix === 0) || ((st.k === 'sign' || st.k === 'first') && !msg) || (st.k === 'second' && (!msg2 || msg2 === msg)) || (st.k === 'forge' && (!msg3 || msg3 === msg || msg3 === msg2))" @click="go(ix + 1)">{{ st.action }}</button>
           <!-- Once the number exists, the same spot offers a redraw; its hash below follows. -->
-          <button v-else-if="st.k === 'secret'" type="button" class="btn px sm on" :disabled="!ready || busy" @click="regen">regenerate</button>
+          <button v-else-if="st.k === 'secret'" type="button" class="btn px sm on" :disabled="!ready || busy" @click="regen">{{ txt('lamport.regenerate') }}</button>
         </div>
         <!-- The message is only needed from the signing step on. -->
         <MsgInput v-if="st.k === 'sign' && state(ix + 1) !== 'locked'" class="stepmsg" :link="false" :locked="state(ix + 1) === 'done'" @reset="reset" />
 
         <MsgInput v-if="st.k === 'first' && state(ix + 1) === 'next'" class="stepmsg" :link="false" />
         <div v-if="st.k === 'first' && state(ix + 1) === 'done'" class="msgin stepmsg">
-          <label for="msg1">Message</label>
+          <label for="msg1">{{ txt('common.message') }}</label>
           <input id="msg1" class="inp px locked" type="text" readonly :value="msg">
         </div>
         <div v-if="st.k === 'second' && state(ix + 1) !== 'locked'" class="msgin stepmsg">
-          <label for="msg2">Second message</label>
-          <input id="msg2" v-model="msg2" :ref="x => { if (x && x !== m2) { m2 = x; focusSoon(x) } }" class="inp px" style="--ph: 24" type="text" placeholder="type a different message" autocomplete="off" spellcheck="false" :readonly="state(ix + 1) === 'done'" :class="{ locked: state(ix + 1) === 'done' }">
-          <button v-if="state(ix + 1) === 'done'" type="button" class="btn px sm" @click="reset2">Reset</button>
+          <label for="msg2">{{ txt('lamport.second.message') }}</label>
+          <input id="msg2" v-model="msg2" :ref="x => { if (x && x !== m2) { m2 = x; focusSoon(x) } }" class="inp px" style="--ph: 24" type="text" :placeholder="txt('lamport.second.placeholder')" autocomplete="off" spellcheck="false" :readonly="state(ix + 1) === 'done'" :class="{ locked: state(ix + 1) === 'done' }">
+          <button v-if="state(ix + 1) === 'done'" type="button" class="btn px sm" @click="reset2">{{ txt('common.reset') }}</button>
         </div>
         <div v-if="st.k === 'forge' && state(ix + 1) !== 'locked'" class="msgin stepmsg">
-          <label for="msg3">Forger's message</label>
-          <input id="msg3" v-model="msg3" :ref="x => { if (x && x !== m3) { m3 = x; focusSoon(x) } }" class="inp px" style="--ph: 21" type="text" placeholder="type a third message" autocomplete="off" spellcheck="false" :readonly="state(ix + 1) === 'done'" :class="{ locked: state(ix + 1) === 'done' }">
-          <button v-if="state(ix + 1) === 'done'" type="button" class="btn px sm" @click="reset3">Reset</button>
+          <label for="msg3">{{ txt('lamport.forge.message') }}</label>
+          <input id="msg3" v-model="msg3" :ref="x => { if (x && x !== m3) { m3 = x; focusSoon(x) } }" class="inp px" style="--ph: 21" type="text" :placeholder="txt('lamport.forge.placeholder')" autocomplete="off" spellcheck="false" :readonly="state(ix + 1) === 'done'" :class="{ locked: state(ix + 1) === 'done' }">
+          <button v-if="state(ix + 1) === 'done'" type="button" class="btn px sm" @click="reset3">{{ txt('common.reset') }}</button>
         </div>
 
         <div v-if="state(ix + 1) === 'done'" class="stepbody">
           <template v-if="st.k === 'secret'">
             <p ref="numEl" class="hexline">{{ a.num ?? hex(first) }}</p>
-            <p class="note">16 random bytes that only the signer knows.</p>
+            <p class="note"><Txt k="lamport.secret.note" /></p>
           </template>
 
           <template v-else-if="st.k === 'pub'">
             <p class="hexline"><template v-if="a.arg !== null">H(<span ref="pubSlot">{{ a.arg }}</span>)</template><template v-else>{{ a.pub ?? hex(kp.pk[0][0]) }}</template></p>
-            <p class="note">The hash of the secret can be shown to anyone.</p>
+            <p class="note"><Txt k="lamport.pub.note" /></p>
           </template>
 
           <template v-else-if="st.k === 'sk'">
-            <div ref="skBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Private key, one row per digest bit. Scroll to see all 128 rows.">
+            <div ref="skBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.sk.tableLabel')">
               <table class="lam">
-                <thead><tr><th>bit</th><th>secret for 0</th><th>secret for 1</th></tr></thead>
+                <thead><tr><th>{{ txt('lamport.table.bit') }}</th><th>{{ txt('lamport.table.secretFor0') }}</th><th>{{ txt('lamport.table.secretFor1') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i">
                     <td class="ix">{{ i - 1 }}</td>
@@ -773,11 +776,11 @@ function reset() {
 
           <template v-else-if="st.k === 'pk'">
             <div v-if="a.vquiz" v-write class="gotcha" role="status">
-              <p>Bit <b>{{ a.vcur }}</b> of the digest is <b>{{ bits[a.vcur] }}</b>. Click the value in that row that the verifier compares the hash with.</p>
+              <p><Txt k="lamport.pk.quiz" :v="{ i: a.vcur, bit: bits[a.vcur] }" /></p>
             </div>
-            <div ref="pkBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Public key, one row per digest bit. Scroll to see all 128 rows.">
+            <div ref="pkBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.pk.tableLabel')">
               <table class="lam calls">
-                <thead><tr><th>bit</th><th>H(secret for 0)</th><th>H(secret for 1)</th></tr></thead>
+                <thead><tr><th>{{ txt('lamport.table.bit') }}</th><th>{{ txt('lamport.table.hSecretFor0') }}</th><th>{{ txt('lamport.table.hSecretFor1') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i" :class="{ cur: a.vquiz && a.vcur === i - 1 }">
                     <td class="ix">{{ i - 1 }}</td>
@@ -794,8 +797,8 @@ function reset() {
           </template>
 
           <template v-else-if="st.k === 'sign'">
-            <p class="hexline dgline">digest = <template v-if="redo?.arg != null">sha256(<span class="dslot">{{ redo.arg }}</span>)</template><template v-else>{{ redo?.line ?? hex(dg) }}</template></p>
-            <div class="bitgrid pick" :class="{ focus: a.cur !== null }" role="img" :aria-label="'Digest bits: ' + bits.join('')" @mouseover="hover" @mouseleave="unhover">
+            <p class="hexline dgline"><Txt k="common.digestIs"><template #value><template v-if="redo?.arg != null">sha256(<span class="dslot">{{ redo.arg }}</span>)</template><template v-else>{{ redo?.line ?? hex(dg) }}</template></template></Txt></p>
+            <div class="bitgrid pick" :class="{ focus: a.cur !== null }" role="img" :aria-label="txt('message.bitsLabel', { bits: bits.join('') })" @mouseover="hover" @mouseleave="unhover">
               <template v-for="(d, k) in digits" :key="k">
                 <template v-if="redo ? k < redo.conv : hov !== k">
                   <i v-for="j in 4" :key="j" :class="{ one: bits[k * 4 + j - 1], cur: (a.cur === k * 4 + j - 1 && a.fl >= 2) || (a.rule >= 2 && bits[k * 4 + j - 1] === a.rule - 2) || (a.cur === null && a.signed > SLOW + 1 && a.signed - 1 === k * 4 + j - 1), flipin: back === k || redo, circ: a.fl === 2 && a.cur === k * 4 + j - 1 }" :data-k="k">{{ bits[k * 4 + j - 1] }}</i>
@@ -804,20 +807,20 @@ function reset() {
               </template>
             </div>
             <div v-if="a.signed !== null" v-write class="gotcha" role="status">
-              <p v-if="a.quiz">Bit <b>{{ a.cur }}</b> of the digest is <b>{{ bits[a.cur] }}</b>. <span class="keep">Click the secret the signer reveals for it in the table.</span><template v-if="a.wrong !== null">{{ ' ' }}<span class="no">Not that one, try the other.</span></template></p>
-              <p v-else-if="a.right">Right. Bit <b>{{ a.cur }}</b> is <b>{{ bits[a.cur] }}</b>, so the signer reveals the <b>secret for {{ bits[a.cur] }}</b>.</p>
-              <p v-else-if="a.cur !== null">Bit <b>{{ a.cur }}</b> of the digest is <b :class="{ circ: a.fl === 1 }">{{ bits[a.cur] }}</b><template v-if="a.pick">, so the signer reveals the <b :class="{ circ: a.rv === 1 }">secret for {{ bits[a.cur] }}</b></template>.</p>
-              <p v-else-if="a.intro"><span :class="{ circ: a.kfl === 1 }">The digest</span> of the message, as bits.</p>
-              <p v-else-if="a.rule">A <b :class="{ circ: a.rule === 2 }">0</b> reveals the <b>secret for 0</b>, a <b :class="{ circ: a.rule === 3 }">1</b> reveals the <b>secret for 1</b>.</p>
+              <p v-if="a.quiz"><Txt :k="a.wrong === null ? 'lamport.sign.quiz' : 'lamport.sign.quizWrong'" :v="{ i: a.cur, bit: bits[a.cur] }" /></p>
+              <p v-else-if="a.right"><Txt k="lamport.sign.right" :v="{ i: a.cur, bit: bits[a.cur] }" /></p>
+              <p v-else-if="a.cur !== null"><Txt :k="a.pick ? 'lamport.sign.rowSecret' : 'lamport.sign.row'" :v="{ i: a.cur, bit: bits[a.cur] }" :tags="{ point: { is: 'b', class: { circ: a.fl === 1 } }, secret: { is: 'b', class: { circ: a.rv === 1 } } }" /></p>
+              <p v-else-if="a.intro"><Txt k="lamport.sign.intro" :tags="{ digest: { class: { circ: a.kfl === 1 } } }" /></p>
+              <p v-else-if="a.rule"><Txt k="lamport.sign.rule" :tags="{ zero: { is: 'b', class: { circ: a.rule === 2 } }, one: { is: 'b', class: { circ: a.rule === 3 } } }" /></p>
               <p v-else-if="a.mute">&nbsp;</p>
-              <p v-else-if="!a.signed && a.copying">The signer takes <span :class="{ circ: a.kfl === 2 }">the private key</span>.</p>
-              <p v-else>{{ a.signed ? 'Now the rest of the bits.' : '\u00a0' }}</p>
-              <button type="button" class="btn px on" :class="{ hid: !a.wait }" :disabled="!a.wait" @click="signGo?.()">Gotcha</button>
+              <p v-else-if="!a.signed && a.copying"><Txt k="lamport.sign.take" :tags="{ private: { class: { circ: a.kfl === 2 } } }" /></p>
+              <p v-else>{{ a.signed ? txt('lamport.sign.rest') : '\u00a0' }}</p>
+              <button type="button" class="btn px on" :class="{ hid: !a.wait }" :disabled="!a.wait" @click="signGo?.()">{{ txt('common.gotcha') }}</button>
             </div>
-            <p v-else class="narr">These 128 secrets are the signature.</p>
-            <div ref="signBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Signature, one row per digest bit. Scroll to see all 128 rows.">
+            <p v-else class="narr"><Txt k="lamport.sign.summary" /></p>
+            <div ref="signBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.sign.tableLabel')">
               <table class="lam">
-                <thead><tr><th>bit</th><th>value</th><th>secret for 0</th><th>secret for 1</th></tr></thead>
+                <thead><tr><th>{{ txt('lamport.table.bit') }}</th><th>{{ txt('lamport.table.value') }}</th><th>{{ txt('lamport.table.secretFor0') }}</th><th>{{ txt('lamport.table.secretFor1') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i" :class="{ cur: a.cur === i - 1 && a.fl >= 4 }">
                     <td class="ix">{{ i - 1 }}</td>
@@ -829,18 +832,18 @@ function reset() {
                 </tbody>
               </table>
             </div>
-            <p v-if="a.signed === null" class="note">Half of the private key is now public.</p>
+            <p v-if="a.signed === null" class="note"><Txt k="lamport.sign.note" /></p>
           </template>
 
           <template v-else-if="st.k === 'first'">
             <!-- one bar for the whole step: its last sentence simply stays, without the button, once the step is done (a.one === null) -->
             <Talk :wait="t.wait && a.one !== null" :button="a.one !== null" @go="talk.go()">
-              <template v-if="a.one === null || t.k === 'f1'">This is the signature made before. One secret of every pair is now public.</template>
+              <template v-if="a.one === null || t.k === 'f1'"><Txt k="lamport.first.f1" /></template>
               <template v-else>&nbsp;</template>
             </Talk>
-            <div class="lamwrap scroll" tabindex="0" role="region" aria-label="First signature, one row per digest bit. Scroll to see all 128 rows.">
+            <div class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.first.tableLabel')">
               <table class="lam fixed">
-                <thead><tr><th style="width:44px">bit</th><th style="width:66px">value</th><th>secret for 0</th><th>secret for 1</th></tr></thead>
+                <thead><tr><th style="width:44px">{{ txt('lamport.table.bit') }}</th><th style="width:66px">{{ txt('lamport.table.value') }}</th><th>{{ txt('lamport.table.secretFor0') }}</th><th>{{ txt('lamport.table.secretFor1') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i">
                     <td class="ix">{{ i - 1 }}</td>
@@ -854,14 +857,14 @@ function reset() {
 
           <template v-else-if="st.k === 'second'">
             <Talk v-if="['s0', 'fill', 's1'].includes(t.k)" :wait="t.wait" :button="t.k !== 'fill'" @go="talk.go()">
-              <template v-if="t.k === 's0'">The second digest has other bits, so it picks other secrets.</template>
-              <template v-else-if="t.k === 'fill'">One more secret revealed for each bit.</template>
-              <template v-else-if="t.k === 's1'">The two digests differ in <b>{{ differ }}</b> bits. For those, both secrets are now public.</template>
+              <template v-if="t.k === 's0'"><Txt k="lamport.second.s0" /></template>
+              <template v-else-if="t.k === 'fill'"><Txt k="lamport.second.fill" /></template>
+              <template v-else-if="t.k === 's1'"><Txt k="lamport.second.s1" :v="{ n: differ }" /></template>
               <template v-else>&nbsp;</template>
             </Talk>
-            <div ref="twoBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Second signature, one row per digest bit. Scroll to see all 128 rows.">
+            <div ref="twoBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.second.tableLabel')">
               <table class="lam fixed">
-                <thead><tr><th style="width:44px">bit</th><th style="width:66px">value</th><th>secret for 0</th><th>secret for 1</th></tr></thead>
+                <thead><tr><th style="width:44px">{{ txt('lamport.table.bit') }}</th><th style="width:66px">{{ txt('lamport.table.value') }}</th><th>{{ txt('lamport.table.secretFor0') }}</th><th>{{ txt('lamport.table.secretFor1') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i">
                     <td class="ix">{{ i - 1 }}</td>
@@ -875,40 +878,40 @@ function reset() {
 
           <template v-else-if="st.k === 'forge'">
             <Talk v-if="['g0', 'gfill', 'g1'].includes(t.k)" :wait="t.wait" :button="t.k !== 'gfill'" @go="talk.go()">
-              <template v-if="t.k === 'g0'">The forger's message needs one secret per bit.</template>
-              <template v-else-if="t.k === 'gfill'">The forger looks for each secret in the two signatures.</template>
-              <template v-else-if="t.k === 'g1'">The forger found <b>{{ have3 }}</b> of them. Only <b class="miss">{{ 128 - have3 }}</b> are missing.</template>
+              <template v-if="t.k === 'g0'"><Txt k="lamport.forge.g0" /></template>
+              <template v-else-if="t.k === 'gfill'"><Txt k="lamport.forge.gfill" /></template>
+              <template v-else-if="t.k === 'g1'"><Txt k="lamport.forge.g1" :v="{ found: have3, missing: 128 - have3 }" /></template>
               <template v-else>&nbsp;</template>
               <!-- both signatures together, one pair of squares per bit; shown inside the bar once the forger's table is in -->
               <template v-if="a.three === null" #extra>
-                <div class="pubrows" role="img" :aria-label="differ + ' of 128 bits have both secrets public, and the forger misses ' + (128 - have3) + ' secrets'">
-                  <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="'bit ' + (i - 1)">
+                <div class="pubrows" role="img" :aria-label="txt('lamport.forge.pairsLabel', { n: differ, missing: 128 - have3 })">
+                  <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="txt('lamport.bitN', { i: i - 1 })">
                     <i :class="{ on: bits[i - 1] === 0 || bits2[i - 1] === 0, miss: !src3[i - 1] && bits3[i - 1] === 0 }"></i><i :class="{ on: bits[i - 1] === 1 || bits2[i - 1] === 1, miss: !src3[i - 1] && bits3[i - 1] === 1 }"></i>
                   </span>
                 </div>
-                <p class="key">Every bit is a pair of squares, its secret for 0 above its secret for 1. A lit square is public, and a bright pair has both public. Red is a secret the forger needs and does not have.</p>
+                <p class="key">{{ txt('lamport.forge.legend') }}</p>
               </template>
             </Talk>
             <div v-else-if="a.three === null" v-write class="gotcha">
-              <p>The forger found <b>{{ have3 }}</b> of them. Only <b class="miss">{{ 128 - have3 }}</b> are missing.</p>
+              <p><Txt k="lamport.forge.g1" :v="{ found: have3, missing: 128 - have3 }" /></p>
               <div class="extra">
-                <div class="pubrows" role="img" :aria-label="differ + ' of 128 bits have both secrets public, and the forger misses ' + (128 - have3) + ' secrets'">
-                  <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="'bit ' + (i - 1)">
+                <div class="pubrows" role="img" :aria-label="txt('lamport.forge.pairsLabel', { n: differ, missing: 128 - have3 })">
+                  <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="txt('lamport.bitN', { i: i - 1 })">
                     <i :class="{ on: bits[i - 1] === 0 || bits2[i - 1] === 0, miss: !src3[i - 1] && bits3[i - 1] === 0 }"></i><i :class="{ on: bits[i - 1] === 1 || bits2[i - 1] === 1, miss: !src3[i - 1] && bits3[i - 1] === 1 }"></i>
                   </span>
                 </div>
-                <p class="key">Every bit is a pair of squares, its secret for 0 above its secret for 1. A lit square is public, and a bright pair has both public. Red is a secret the forger needs and does not have.</p>
+                <p class="key">{{ txt('lamport.forge.legend') }}</p>
               </div>
             </div>
-            <div ref="forgeBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Forgery attempt, one row per digest bit. Scroll to see all 128 rows.">
+            <div ref="forgeBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.forge.tableLabel')">
               <table class="lam fixed">
-                <thead><tr><th style="width:44px">bit</th><th style="width:66px">value</th><th>secret needed</th><th>found in</th></tr></thead>
+                <thead><tr><th style="width:44px">{{ txt('lamport.table.bit') }}</th><th style="width:66px">{{ txt('lamport.table.value') }}</th><th>{{ txt('lamport.table.secretNeeded') }}</th><th>{{ txt('lamport.table.foundIn') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i">
                     <td class="ix">{{ i - 1 }}</td>
                     <td class="ix bitv">{{ upTo('three', i - 1) ? bits3[i - 1] : '\u00a0' }}</td>
                     <template v-if="upTo('three', i - 1)">
-                      <td :class="src3[i - 1] ? 'rev' : 'bad'">{{ src3[i - 1] ? hex(kp.sk[bits3[i - 1]][i - 1]) : 'unknown' }}</td>
+                      <td :class="src3[i - 1] ? 'rev' : 'bad'">{{ src3[i - 1] ? hex(kp.sk[bits3[i - 1]][i - 1]) : txt('lamport.forge.unknown') }}</td>
                       <td :class="src3[i - 1] ? 'sec' : 'bad'">{{ FROM[src3[i - 1]] }}</td>
                     </template>
                     <template v-else><td class="sec">&nbsp;</td><td class="sec">&nbsp;</td></template>
@@ -919,66 +922,66 @@ function reset() {
           </template>
 
           <template v-else-if="st.k === 'grind'">
-            <Talk v-if="['k0', 'krun', 'k1'].includes(t.k)" :wait="t.wait" :button="t.k !== 'krun'" @go="talk.go()">
-              <template v-if="t.k === 'k0'">The forger adds random bytes to the message and hashes it again.</template>
-              <template v-else-if="t.k === 'krun'">The forger keeps the try that misses the fewest secrets.</template>
-              <template v-else-if="t.k === 'k1' && grind?.miss === 0">After <b>{{ fmt(grind.tries) }}</b> tries a message misses nothing. The forger can sign it without the private key.</template>
-              <template v-else-if="t.k === 'k1'">After <b>{{ fmt(grind?.tries ?? 0) }}</b> tries the best message still misses <b>{{ grind?.miss }}</b> secrets. Every signature made with this key makes it easier, so a Lamport key signs one message and no more.</template>
+            <Talk v-if="['k0', 'krun', 'kall', 'k1'].includes(t.k)" :wait="t.wait" :button="t.k !== 'krun'" @go="talk.go()">
+              <template v-if="t.k === 'k0'"><Txt k="lamport.grind.k0" /></template>
+              <template v-else-if="t.k === 'krun'"><Txt k="lamport.grind.krun" /></template>
+              <template v-else-if="t.k === 'kall'"><Txt k="lamport.grind.kall" :v="{ n: fmt(grind.tries) }" /></template>
+              <template v-else-if="t.k === 'k1'"><Txt k="lamport.grind.k1" :v="{ n: fmt(grind?.tries ?? 0), missing: grind?.miss }" /></template>
               <template v-else>&nbsp;</template>
             </Talk>
             <dl class="hexline stats">
-              <div><dt>tries</dt><dd>{{ fmt(grind?.tries ?? 0) }}</dd></div>
-              <div><dt>message</dt><dd>{{ shownG.text }}</dd></div>
-              <div><dt>missing</dt><dd>{{ shownG.miss }} of 128</dd></div>
-              <div><dt>speed</dt><dd>{{ grind?.rate ? fmt(Math.round(grind.rate)) + ' tries per second' : 'measuring' }}</dd></div>
-              <template v-if="ladder"><div v-for="l in ladder" :key="l.sigs"><dt>full forgery after {{ l.sigs }} signature{{ l.sigs > 1 ? 's' : '' }}</dt><dd>{{ l.time }}{{ l.sigs === 2 ? ' (now)' : '' }}</dd></div></template>
+              <div><dt>{{ txt('lamport.grind.stats.tries') }}</dt><dd>{{ fmt(grind?.tries ?? 0) }}</dd></div>
+              <div><dt>{{ txt('lamport.grind.stats.message') }}</dt><dd>{{ shownG.text }}</dd></div>
+              <div><dt>{{ txt('lamport.grind.stats.missing') }}</dt><dd>{{ txt('lamport.grind.missingOf', { n: shownG.miss }) }}</dd></div>
+              <div><dt>{{ txt('lamport.grind.stats.speed') }}</dt><dd>{{ grind?.rate ? txt('lamport.grind.rate', { n: fmt(Math.round(grind.rate)) }) : txt('lamport.grind.measuring') }}</dd></div>
+              <template v-if="ladder"><div v-for="l in ladder" :key="l.sigs"><dt>{{ txt('lamport.grind.ladder', { n: l.sigs }) }}</dt><dd>{{ l.sigs === 2 ? txt('lamport.grind.now', { time: l.time }) : l.time }}</dd></div></template>
             </dl>
             <div v-if="grind?.on || a.four !== null" class="grindbar">
-              <div class="gbar" role="progressbar" aria-label="Grinding progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round((grind?.part ?? 0) * 100)"><i :style="{ width: (grind?.part ?? 0) * 100 + '%' }"></i></div>
-              <button type="button" class="btn px sm" :disabled="!grind?.on" @click="stopGrind">Stop</button>
+              <div class="gbar" role="progressbar" :aria-label="txt('lamport.grind.label')" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round((grind?.part ?? 0) * 100)"><i :style="{ width: (grind?.part ?? 0) * 100 + '%' }"></i></div>
+              <button type="button" class="btn px sm" :disabled="!grind?.on" @click="stopGrind">{{ txt('lamport.grind.stop') }}</button>
             </div>
             <!-- both signatures together, with the secrets the best try still misses in red; it changes as better tries are found -->
-            <div class="pubrows" role="img" :aria-label="'This try misses ' + shownG.miss + ' of the 128 secrets it needs'">
-              <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="'bit ' + (i - 1)">
+            <div class="pubrows" role="img" :aria-label="txt('lamport.grind.tryLabel', { n: shownG.miss })">
+              <span v-for="i in 128" :key="i" :class="{ hit: bits[i - 1] !== bits2[i - 1] }" :title="txt('lamport.bitN', { i: i - 1 })">
                 <i :class="{ on: bits[i - 1] === 0 || bits2[i - 1] === 0, miss: !srcG[i - 1] && bitsG[i - 1] === 0 }"></i><i :class="{ on: bits[i - 1] === 1 || bits2[i - 1] === 1, miss: !srcG[i - 1] && bitsG[i - 1] === 1 }"></i>
               </span>
             </div>
-            <p class="key">Red is a secret this message needs and does not have.</p>
+            <p class="key"><Txt k="lamport.grind.legend" /></p>
           </template>
 
           <template v-else>
             <div v-if="a.checked !== null" v-write class="gotcha" role="status">
-              <p v-if="a.vmsg === 'intro'">The verifier receives <span :class="{ circ: a.vfl === 1 }">the message</span> and <span :class="{ circ: a.vfl === 2 }">its signature</span>.</p>
-              <p v-else-if="a.vmsg === 'copy0'">The verifier <span :class="{ circ: a.vfl === 3 }">computes the digest of the message.</span></p>
-              <p v-else-if="a.vmsg === 'copy1'">The verifier takes <span :class="{ circ: a.vfl === 4 }">the signature</span>.</p>
-              <p v-else-if="a.vmsg === 'hash'">The verifier <span :class="{ circ: a.vfl === 5 }">hashes the signature</span> value for bit <b>{{ a.vcur }}</b>.</p>
-              <p v-else-if="a.vmsg === 'look'">Bit <b>{{ a.vcur }}</b> of the digest is <b>{{ bits[a.vcur] }}</b>, so this hash must equal <b>H(secret for {{ bits[a.vcur] }})</b> in the public key.</p>
-              <p v-else-if="a.vmsg === 'match'">They are the same, so bit <b>{{ a.vcur }}</b> checks out.</p>
-              <p v-else-if="a.vmsg === 'rule'">The hash is compared with <b>H(secret for 0)</b> when the bit is <b>0</b>, <b>H(secret for 1)</b> when it is <b>1</b>.</p>
-              <p v-else-if="a.vmsg === 'quiz'">Bit <b>{{ a.vcur }}</b> of the digest is <b>{{ bits[a.vcur] }}</b>. Next, pick the value this hash must equal in the public key table.</p>
-              <p v-else-if="a.vmsg === 'wrong'">Not that one. The values are different, so try the other.</p>
-              <p v-else-if="a.vmsg === 'right'">Right. They are the same, so bit <b>{{ a.vcur }}</b> checks out.</p>
-              <p v-else-if="a.vmsg === 'rest'">Now the rest of the bits.</p>
+              <p v-if="a.vmsg === 'intro'"><Txt k="lamport.verify.intro" :tags="{ message: { class: { circ: a.vfl === 1 } }, signature: { class: { circ: a.vfl === 2 } } }" /></p>
+              <p v-else-if="a.vmsg === 'copy0'"><Txt k="lamport.verify.copy0" :tags="{ computes: { class: { circ: a.vfl === 3 } } }" /></p>
+              <p v-else-if="a.vmsg === 'copy1'"><Txt k="lamport.verify.copy1" :tags="{ signature: { class: { circ: a.vfl === 4 } } }" /></p>
+              <p v-else-if="a.vmsg === 'hash'"><Txt k="lamport.verify.hash" :v="{ i: a.vcur }" :tags="{ hashes: { class: { circ: a.vfl === 5 } } }" /></p>
+              <p v-else-if="a.vmsg === 'look'"><Txt k="lamport.verify.look" :v="{ i: a.vcur, bit: bits[a.vcur] }" /></p>
+              <p v-else-if="a.vmsg === 'match'"><Txt k="lamport.verify.match" :v="{ i: a.vcur }" /></p>
+              <p v-else-if="a.vmsg === 'rule'"><Txt k="lamport.verify.rule" /></p>
+              <p v-else-if="a.vmsg === 'quiz'"><Txt k="lamport.verify.quiz" :v="{ i: a.vcur, bit: bits[a.vcur] }" /></p>
+              <p v-else-if="a.vmsg === 'wrong'"><Txt k="lamport.verify.wrong" /></p>
+              <p v-else-if="a.vmsg === 'right'"><Txt k="lamport.verify.right" :v="{ i: a.vcur }" /></p>
+              <p v-else-if="a.vmsg === 'rest'"><Txt k="lamport.verify.rest" /></p>
               <p v-else>&nbsp;</p>
-              <button type="button" class="btn px on" :class="{ hid: !a.vwait }" :disabled="!a.vwait" @click="verGo?.()">Gotcha</button>
+              <button type="button" class="btn px on" :class="{ hid: !a.vwait }" :disabled="!a.vwait" @click="verGo?.()">{{ txt('common.gotcha') }}</button>
             </div>
-            <div ref="verBox" class="lamwrap scroll" tabindex="0" role="region" aria-label="Verification, one row per digest bit. Scroll to see all 128 rows.">
+            <div ref="verBox" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('lamport.verify.tableLabel')">
               <table class="lam fixed">
-                <thead><tr><th style="width:44px">bit</th><th style="width:66px">value</th><th>signature</th><th>H(signature)</th><th>public key</th></tr></thead>
+                <thead><tr><th style="width:44px">{{ txt('lamport.table.bit') }}</th><th style="width:66px">{{ txt('lamport.table.value') }}</th><th>{{ txt('lamport.table.signature') }}</th><th>{{ txt('lamport.table.hSignature') }}</th><th>{{ txt('lamport.table.publicKey') }}</th></tr></thead>
                 <tbody>
                   <tr v-for="i in 128" :key="i" :class="{ cur: a.vcur === i - 1 }">
                     <td class="ix">{{ i - 1 }}</td>
                     <td class="ix bitv">{{ a.checked === null || a.vb ? bits[i - 1] : '\u00a0' }}</td>
                     <td class="sec">{{ a.checked === null || a.vs ? h8(sig[i - 1]) : '\u00a0' }}</td>
-                    <td :class="upTo('checked', i - 1) || (a.vcur === i - 1 && a.vpick) ? 'rev' : 'sec'"><button v-if="a.vcur === i - 1 && a.vask" type="button" class="btn px on cellbtn" @click="verGo?.()">hash</button><template v-else-if="a.vcur === i - 1 && a.varg !== null">H(<span class="vslot">{{ a.varg }}</span>)</template><template v-else>{{ upTo('checked', i - 1) ? h8(hashed[i - 1]) : a.vcur === i - 1 && a.vh !== null ? a.vh : '\u00a0' }}</template></td>
+                    <td :class="upTo('checked', i - 1) || (a.vcur === i - 1 && a.vpick) ? 'rev' : 'sec'"><button v-if="a.vcur === i - 1 && a.vask" type="button" class="btn px on cellbtn" @click="verGo?.()">{{ txt('lamport.verify.hashButton') }}</button><template v-else-if="a.vcur === i - 1 && a.varg !== null">H(<span class="vslot">{{ a.varg }}</span>)</template><template v-else>{{ upTo('checked', i - 1) ? h8(hashed[i - 1]) : a.vcur === i - 1 && a.vh !== null ? a.vh : '\u00a0' }}</template></td>
                     <td :class="a.vcur === i - 1 && a.vwrong ? 'bad' : upTo('checked', i - 1) || (a.vcur === i - 1 && a.vpick) ? 'rev' : 'sec'">{{ a.vcur === i - 1 && a.vwrong ? a.vwrong : upTo('checked', i - 1) || i - 1 < a.vp ? h8(kp.pk[bits[i - 1]][i - 1]) : '\u00a0' }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div v-if="a.checked === null" class="verdict px" :class="{ bad: !v.ok }" role="status">
-              <b>{{ v.ok ? 'VALID' : 'INVALID' }}</b>
-              <span>{{ v.checks.filter(Boolean).length }} of 128 revealed secrets hash to the public key.</span>
+              <b>{{ txt(v.ok ? 'common.valid' : 'common.invalid') }}</b>
+              <span><Txt k="lamport.verify.verdict" :v="{ n: v.checks.filter(Boolean).length }" /></span>
             </div>
           </template>
         </div>
@@ -986,12 +989,12 @@ function reset() {
     </ol>
 
     <div v-if="phase === 'all' && shown >= 4 && ready && a.checked === null" v-write class="gotcha">
-      <p>Now see what a second signature with the same key gives away.</p>
-      <button type="button" class="btn px on" @click="goto('one-time')">Gotcha</button>
+      <p>{{ txt('lamport.after.all') }}</p>
+      <button type="button" class="btn px on" @click="goto('one-time')">{{ txt('common.gotcha') }}</button>
     </div>
     <div v-if="phase === 'one' && shown >= 2 && ready && !busy" v-write class="gotcha">
-      <p>That was one secret and its hash. A real Lamport key does this 256 times, with two secrets for each of the 128 bits in a message digest.</p>
-      <button type="button" class="btn px on" @click="goto('key-pair')">Gotcha</button>
+      <p>{{ txt('lamport.after.one') }}</p>
+      <button type="button" class="btn px on" @click="goto('key-pair')">{{ txt('common.gotcha') }}</button>
     </div>
   </section>
 </template>

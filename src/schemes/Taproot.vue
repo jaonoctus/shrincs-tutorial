@@ -6,28 +6,30 @@ import { sleep, useTalk } from '../steps.js'
 import StepPage from '../components/StepPage.vue'
 import Talk from '../components/Talk.vue'
 import Tree from '../components/Tree.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
-// Four ways to spend one output. pq leaves contain a SHRINCS key; the other holds elliptic curve keys only.
+// Four ways to spend one output. id: what the box's hash is made from (the name on screen may be translated). pq leaves contain a SHRINCS key; the other holds elliptic curve keys only.
 const LEAVES = [
-  { name: 'P-521 + secp256k1', pq: false, sigs: [['P-521 signature (estimate)', 132, 67], ['secp256k1 Schnorr signature', 64, 32]] },
-  { name: 'SHRINCS, device A', pq: true, sigs: [['SHRINCS signature, first use', 548, 48]] },
-  { name: 'SHRINCS + P-521', pq: true, sigs: [['SHRINCS signature, first use', 548, 48], ['P-521 signature (estimate)', 132, 67]] },
-  { name: 'SHRINCS, device B', pq: true, sigs: [['SHRINCS signature, first use', 548, 48]] },
+  { id: 'P-521 + secp256k1', name: txt('bitcoin.scripts.both'), pq: false, sigs: [[txt('bitcoin.witness.p521'), 132, 67], [txt('bitcoin.witness.schnorr'), 64, 32]] },
+  { id: 'SHRINCS, device A', name: txt('bitcoin.scripts.deviceA'), pq: true, sigs: [[txt('bitcoin.witness.shrincs'), 548, 48]] },
+  { id: 'SHRINCS + P-521', name: txt('bitcoin.scripts.mixed'), pq: true, sigs: [[txt('bitcoin.witness.shrincs'), 548, 48], [txt('bitcoin.witness.p521'), 132, 67]] },
+  { id: 'SHRINCS, device B', name: txt('bitcoin.scripts.deviceB'), pq: true, sigs: [[txt('bitcoin.witness.shrincs'), 548, 48]] },
 ]
-const lv = merkle(LEAVES.map(l => H('tapleaf', l.name)))
+const lv = merkle(LEAVES.map(l => H('tapleaf', l.id)))
 const picked = ref(1)
 const witness = computed(() => {
   const l = LEAVES[picked.value], rows = l.sigs.map(s => [s[0], s[1]])
-  rows.push([`Script: ${l.sigs.length} public key${l.sigs.length > 1 ? 's' : ''} and opcodes`, l.sigs.reduce((n, s) => n + s[2] + 2, 0)])
-  rows.push(['Path: 2 hashes and a header', 65])
-  rows.push(['Total, roughly', rows.reduce((n, r) => n + r[1], 0)])
+  rows.push([txt('bitcoin.witness.script', { n: l.sigs.length }), l.sigs.reduce((n, s) => n + s[2] + 2, 0)])
+  rows.push([txt('bitcoin.witness.path'), 65])
+  rows.push([txt('bitcoin.witness.total'), rows.reduce((n, r) => n + r[1], 0)])
   return rows
 })
 
 const STEPS = [
-  { k: 'out', title: 'An output commits to a tree of scripts', action: 'build' },
-  { k: 'spend', title: 'Spending takes one script, its hashes and its signatures', action: 'spend' },
-  { k: 'exit', title: 'Two kinds of scripts', action: 'compare' },
+  { k: 'out', ...txt('bitcoin.steps.out') },
+  { k: 'spend', ...txt('bitcoin.steps.spend') },
+  { k: 'exit', ...txt('bitcoin.steps.exit') },
 ]
 const a = reactive({ out: null, spend: null, exit: null }) // null = finished
 const at = (k, n) => a[k] === null || a[k] >= n
@@ -66,42 +68,42 @@ const spendCls = (l, i) => {
 </script>
 
 <template>
-  <StepPage id="bitcoin" n="8" title="The proposed Bitcoin output" :steps="STEPS" :prime="prime" :play="play" @reset="reset">
+  <StepPage id="bitcoin" n="8" :title="txt('bitcoin.title')" :steps="STEPS" :prime="prime" :play="play" @reset="reset">
     <template #out>
       <Tree :lv="lv" :text="(l, i, x) => (at('out', order(l, i) + 1) ? label(l, i, x) : null)" :cls="(l) => (l === 2 && a.out === null ? 'rev' : '')" />
       <Talk v-if="a.out !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'o1'">Each box at the bottom is one way to spend the coins. It is a script that names one or more public keys.</template>
-        <template v-else-if="t.k === 'o2'">The output stores only the root of the tree, 32 bytes. A 48-byte SHRINCS public key would not fit in an output by itself.</template>
+        <template v-if="t.k === 'o1'"><Txt k="bitcoin.out.o1" /></template>
+        <template v-else-if="t.k === 'o2'"><Txt k="bitcoin.out.o2" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The output stores only the root. Each box at the bottom is one way to spend.</p>
+      <p v-else class="narr"><Txt k="bitcoin.out.summary" /></p>
     </template>
 
     <template #spend>
       <Tree :lv="lv" :text="label" :cls="spendCls" @pick="(l, i) => a.spend === null && l === 0 && (picked = i)" />
       <Talk v-if="a.spend !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 's1'">To spend, the owner reveals one script and the 2 hashes beside its path, so anyone can climb to the root stored in the output.</template>
-        <template v-else-if="t.k === 's2'">Then it adds one signature for each key the script names.</template>
+        <template v-if="t.k === 's1'"><Txt k="bitcoin.spend.s1" /></template>
+        <template v-else-if="t.k === 's2'"><Txt k="bitcoin.spend.s2" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Spending with <b>{{ LEAVES[picked].name }}</b>. Click another box at the bottom to spend with that one.</p>
+      <p v-else class="narr"><Txt k="bitcoin.spend.summary" :v="{ script: LEAVES[picked].name }" /></p>
       <div v-if="at('spend', 2)" class="lamwrap">
         <table class="lam fixed">
-          <thead><tr><th>what the spender reveals</th><th style="width:120px">bytes</th></tr></thead>
-          <tbody><tr v-for="r in witness" :key="r[0]"><td class="sec">{{ r[0] }}</td><td class="sec">{{ fmt(r[1]) }} B</td></tr></tbody>
+          <thead><tr><th>{{ txt('bitcoin.table.whatTheSpenderReveals') }}</th><th style="width:120px">{{ txt('bitcoin.table.bytes') }}</th></tr></thead>
+          <tbody><tr v-for="r in witness" :key="r[0]"><td class="sec">{{ r[0] }}</td><td class="sec">{{ txt('common.bytes', { n: fmt(r[1]) }) }}</td></tr></tbody>
         </table>
       </div>
-      <p v-if="a.spend === null" class="note">The proposal defines no opcodes or encoding yet, so the P-521 sizes and the totals are rough estimates.</p>
+      <p v-if="a.spend === null" class="note"><Txt k="bitcoin.spend.note" /></p>
     </template>
 
     <template #exit>
       <Tree :lv="lv" :text="label" :cls="(l, i) => (l === 0 ? (LEAVES[i].pq ? (at('exit', 1) ? 'rev' : '') : at('exit', 1) ? 'dim' : '') : '')" />
       <Talk v-if="a.exit !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'e1'">A script with only elliptic curve keys is cheap to spend today. If those curves ever come under threat, a soft fork can switch such scripts off.</template>
-        <template v-else-if="t.k === 'e2'">Scripts that contain a SHRINCS key keep working, because SHRINCS relies only on hashing. A wallet should always include at least one.</template>
+        <template v-if="t.k === 'e1'"><Txt k="bitcoin.exit.e1" /></template>
+        <template v-else-if="t.k === 'e2'"><Txt k="bitcoin.exit.e2" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Elliptic curve scripts can be switched off later. Scripts with a SHRINCS key keep working, so every wallet should include one.</p>
+      <p v-else class="narr"><Txt k="bitcoin.exit.summary" /></p>
     </template>
   </StepPage>
 </template>
