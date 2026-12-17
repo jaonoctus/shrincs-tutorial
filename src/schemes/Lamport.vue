@@ -653,7 +653,7 @@ onActivated(async () => {
 async function hello(again = false) {
   if (again && (phase.value !== 'one' || shown.value > 0)) return
   hold.value = true
-  await chat(['Lamport is a digital signature scheme.', 'It relies solely on hash functions.', 'This one is from 1979!'], false, { reopen: () => hello(true) })
+  await chat(['Lamport is a digital signature scheme.', 'It relies solely on hash functions.', 'This one is from 1979!'], { reopen: () => hello(true) })
   hold.value = false
 }
 onDeactivated(() => { hush(); hold.value = false })

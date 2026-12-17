@@ -36,7 +36,7 @@ async function open(from = 0) {
     'The output is often called the digest.',
     'Digests can have other names, but more on that later.',
     'Can you type something for me?',
-  ], false, { from, reopen: open })
+  ], { from, reopen: open })
   if (ok) hold.value = false
 }
 let left = false // the page was left while the chat was waiting to start

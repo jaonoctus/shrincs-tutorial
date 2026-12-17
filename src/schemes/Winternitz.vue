@@ -562,7 +562,7 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 
     <template #pk>
       <Talk v-if="a.pk !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'p1'">The secret of chain <b data-at="table.lam tbody tr:nth-child(1) td:nth-child(2)">0</b>, hashed 15 times, gives the end of that chain. The signer does the same for all 32 chains.</template>
+        <template v-if="t.k === 'p1'">The secret of chain <b>0</b>, hashed 15 times, gives the end of that chain. The signer does the same for all 32 chains.</template>
         <template v-else-if="t.k === 'prest'">Now the rest of the chains.</template>
         <template v-else>&nbsp;</template>
       </Talk>
