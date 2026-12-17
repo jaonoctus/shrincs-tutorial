@@ -5,31 +5,26 @@ import { sleep, carry, calm, settle, rndHex, readBar, useTalk, circumscribe, POI
 import { chat } from '../guide.js'
 import StepPage from '../components/StepPage.vue'
 import Talk from '../components/Talk.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const H = text => hex(sha256(TE.encode(text)))
-const IN = { one: 'hello', two: 'hellp' }
+const IN = { one: txt('hash.example'), two: txt('hash.exampleTypo') } // the two differ in their last letter only
 const OUT = { one: H(IN.one), two: H(IN.two) }
 // The last step's input is never shown: random bytes, new on every load.
 const hidden = hex(sha256(crypto.getRandomValues(new Uint8Array(32))))
 
 const STEPS = [
-  { k: 'one', title: 'Any data in, fixed size out', action: 'compute' },
-  { k: 'two', title: 'Avalanche effect', action: 'compute' },
-  { k: 'back', title: 'One way', action: 'guess the input' },
+  { k: 'one', ...txt('hash.steps.one') },
+  { k: 'two', ...txt('hash.steps.two') },
+  { k: 'back', ...txt('hash.steps.back') },
 ]
-const HELLO = ["Next, let's talk about cryptographic hash functions!", 'Specifically a famous one that Bitcoin uses, SHA-256.']
-// what the character says after each step; the next step waits until it has finished
-const AFTER = {
-  one: [],
-  two: ["It's deterministic: same input, same output."],
-  back: ['Easy to compute, impossible to undo.', 'And finding two inputs with the same hash is practically impossible.', "It's like making scrambled eggs. You cannot unscramble them."],
-}
 const a = reactive({ one: null, two: null, back: null }) // null = finished
 const talk = useTalk(), t = talk.t
 const arg = reactive({ one: null, two: null })  // while set, the line reads sha256(<this>)
 const line = reactive({ one: null, two: null }) // the result while it is being computed
 const typed = ref(null) // the first step's input while more text is being written onto it
-const MORE = ', this text can be as long as you want and the output still has the same size'
+const MORE = txt('hash.exampleMore')
 const changed = ref(false) // the letter has been changed in this run: only then does it come in with an animation
 const last2 = ref('o') // the last letter of the second step's input: it starts as the first step's and is then changed
 const back = ref(null) // the input being looked for in the last step
@@ -101,7 +96,7 @@ function prime(k) {
   a[k] = 0
   mark.value = ind.value = null
   if (k === 'back') back.value = ' '
-  else { arg[k] = 'input'; line[k] = null; if (k === 'one') { typed.value = null; reps.bin = 0; binA.value = null } else { last2.value = IN.one.at(-1); changed.value = false } }
+  else { arg[k] = txt('hash.input'); line[k] = null; if (k === 'one') { typed.value = null; reps.bin = 0; binA.value = null } else { last2.value = IN.one.at(-1); changed.value = false } }
 }
 // the input is carried into the call, which then turns into its result
 async function compute(k, text, out, live) {
@@ -151,7 +146,7 @@ async function play(k, live) {
     await sleep(900); if (!live()) return
     // the hash is a number: the character says so, and it is shown again under itself in binary
     talk.say(null)
-    await chat(['That output is shown in hexadecimal.', 'We can see it in binary.']); if (!live()) return
+    await chat(txt('hash.binary')); if (!live()) return
     if (!await toBin(live)) return
     talk.say('hover'); await sleep(300); if (!live()) return // the pointer comes at once: it is watched while the sentence is read
     if (!await showHover(live)) return
@@ -163,7 +158,7 @@ async function play(k, live) {
   if (k === 'two') {
     // the typo is fixed: the letter is pointed out, goes back, and the same input gives the first output again
     talk.say(null)
-    await chat(['If we fix the typo, from "p" back to "o"...']); if (!live()) return
+    await chat(txt('hash.typo', { typo: IN.two.at(-1), letter: IN.one.at(-1) })); if (!live()) return
     if (!calm()) {
       circumscribe(document.querySelector('.hin.two .swap'))
       await sleep(POINT); if (!live()) return
@@ -171,7 +166,7 @@ async function play(k, live) {
     changed.value = true; last2.value = IN.one.at(-1)
     await sleep(900); if (!live()) return
     if (!calm()) {
-      arg.two = 'input'
+      arg.two = txt('hash.input')
       await sleep(700); if (!live()) return
       if (!await compute('two', IN.one, OUT.one, live)) return
     }
@@ -180,18 +175,19 @@ async function play(k, live) {
   }
   a[k] = null
   talk.say(null)
-  if (live() && AFTER[k].length) await chat(AFTER[k])
+  // what the character says after a step; the next step waits until it has finished
+  if (live() && k !== 'one') await chat(txt(`hash.after.${k}`))
 }
 </script>
 
 <template>
-  <StepPage id="hash" title="Cryptographic hash function" :hello="HELLO" :steps="STEPS" :prime="prime" :play="play">
+  <StepPage id="hash" :title="txt('hash.title')" :hello="txt('hash.hello')" :steps="STEPS" :prime="prime" :play="play">
     <template v-for="k in ['one', 'two']" :key="k" #[k]>
       <p class="hexline hin" :class="k"><template v-if="k === 'two'">{{ IN.two.slice(0, -1) }}<b :key="last2" class="swap" :class="{ go: changed }">{{ last2 }}</b></template><template v-else>{{ typed ?? IN[k] }}</template></p>
       <p v-if="arg[k] !== null" class="hexline conv">sha256(<span class="hslot" :class="k">{{ arg[k] }}</span>)</p>
       <p v-else class="hexline conv outline" :class="k"><span class="digs" :class="{ lit: ind === k }"><span v-for="(c, n) in (line[k] ?? OUT.one)" :key="n" :class="{ kept: k === 'one' && hov === n }">{{ c }}</span></span></p>
       <template v-if="k === 'one'">
-        <div v-if="reps.bin" class="bitgrid plain" role="img" :aria-label="'The output in binary: ' + REPS.bin" @mouseover="hover" @mouseleave="hov = -1" @pointerdown="touch" @pointermove="touch">
+        <div v-if="reps.bin" class="bitgrid plain" role="img" :aria-label="txt('hash.outputLabel', { bits: REPS.bin })" @mouseover="hover" @mouseleave="hov = -1" @pointerdown="touch" @pointermove="touch">
           <template v-for="(d, n) in DIGITS" :key="n">
             <template v-if="binA ? n < binA.conv : hov !== n">
               <i v-for="j in 4" :key="j" class="flipin" :data-k="n">{{ REPS.bin[n * 4 + j - 1] }}</i>
@@ -201,18 +197,18 @@ async function play(k, live) {
         </div>
       </template>
       <Talk v-if="a[k] !== null && t.k" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'one'">This hash function turns data of any size into an output of fixed size.</template>
-        <template v-else-if="t.k === 'hover'">{{ TOUCH ? 'Click on' : 'Hover the mouse over' }} any four bits to flip them back to their hexadecimal digit.</template>
-        <template v-else-if="t.k === 'two'"><span :class="{ circ: mark === 'a' }">One letter changed</span>, and <span :class="{ circ: mark === 'b' }">the output is completely different</span>.</template>
+        <template v-if="t.k === 'one'"><Txt k="hash.bar.one" /></template>
+        <template v-else-if="t.k === 'hover'"><Txt :k="TOUCH ? 'hash.bar.tap' : 'hash.bar.hover'" /></template>
+        <template v-else-if="t.k === 'two'"><Txt k="hash.bar.two" :tags="{ change: { class: { circ: mark === 'a' } }, output: { class: { circ: mark === 'b' } } }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
     </template>
 
     <template #back>
       <p class="hexline">{{ hidden }}</p>
-      <p class="hexline conv">input = {{ back ?? '?' }}</p>
+      <p class="hexline conv">{{ txt('hash.inputIs', { value: back ?? '?' }) }}</p>
       <Talk v-if="a.back !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'back'">There is no way back from the hash to the input.</template>
+        <template v-if="t.k === 'back'"><Txt k="hash.back.back" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
     </template>

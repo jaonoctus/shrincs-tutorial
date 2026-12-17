@@ -9,6 +9,8 @@ import StepPage from '../components/StepPage.vue'
 import Talk from '../components/Talk.vue'
 import Tree from '../components/Tree.vue'
 import Call from '../components/Call.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const props = defineProps({ msg: String, part: String })
 const { seed } = useSeed('xmss')
@@ -26,13 +28,13 @@ const isSib = (l, i) => l < 3 && ((IDX >> l) ^ 1) === i
 // Phase one is two values and their hash. After a Gotcha the page starts over with the eight-value tree.
 const STEPS = {
   one: [
-    { k: 'cat', title: 'Two leaves, concatenated', action: 'concatenate' },
-    { k: 'pair', title: 'Hash the result to get the root', action: 'hash' },
+    { k: 'cat', ...txt('merkle.steps.cat') },
+    { k: 'pair', ...txt('merkle.steps.pair') },
   ],
   all: [
-  { k: 'tree', title: 'Keep hashing pairs until one root is left', action: 'build' },
-  { k: 'sign', title: 'A proof of inclusion is the hashes beside a path', action: 'prove' },
-  { k: 'verify', title: 'Check the proof by climbing to the root', action: 'check' },
+  { k: 'tree', ...txt('merkle.steps.tree') },
+  { k: 'sign', ...txt('merkle.steps.sign') },
+  { k: 'verify', ...txt('merkle.steps.verify') },
   ],
 }
 const phase = ref('one')
@@ -191,64 +193,64 @@ const verCls = (l, i) => (onPath(l, i) ? (l === 3 && (a.climb === null || a.ok) 
 </script>
 
 <template>
-  <StepPage ref="page" id="merkle" :last="phase === 'all'" n="4" title="Merkle trees" hello="1979 again. This is Ralph Merkle's tree." :steps="steps" :prime="prime" :play="play" @reset="reset">
+  <StepPage ref="page" id="merkle" :last="phase === 'all'" n="4" :title="txt('merkle.title')" :hello="txt('merkle.hello')" :steps="steps" :prime="prime" :play="play" @reset="reset">
     <template #cat>
       <Tree full :lv="[lv[0].slice(0, 2), [lv[1][0]]]" :text="(l, i, x) => (l === 0 ? hex(x) : null)" />
-      <p class="hexline">preimage = <span class="joined" :class="{ gone: a.fill && c.at === 'cat' }"><Call v-if="c.at === 'cat'" :c="c" :sep="a.nobar ? '' : ' | '" bare /><template v-else>{{ a.cat === null ? hex(lv[0][0]) + hex(lv[0][1]) : '\u00a0' }}</template></span></p>
-      <p v-if="a.cat === null" class="note">The right leaf is written straight after the left one.</p>
+      <p class="hexline"><Txt k="merkle.cat.preimage"><template #value><span class="joined" :class="{ gone: a.fill && c.at === 'cat' }"><Call v-if="c.at === 'cat'" :c="c" :sep="a.nobar ? '' : ' | '" bare /><template v-else>{{ a.cat === null ? hex(lv[0][0]) + hex(lv[0][1]) : '\u00a0' }}</template></span></template></Txt></p>
+      <p v-if="a.cat === null" class="note"><Txt k="merkle.cat.note" /></p>
     </template>
 
     <template #pair>
       <Tree full :lv="[lv[0].slice(0, 2), [lv[1][0]]]" :text="(l, i, x) => (l === 0 || a.pair === null ? hex(x) : null)" :cls="(l) => (l === 1 && a.pair === null ? 'rev' : '')" />
-      <p class="hexline">root = <Call v-if="c.at === 'pair'" :c="c" /><span v-else class="rootval">{{ a.pair === null ? hex(lv[1][0]) : c.tmp.pair ?? '\u00a0' }}</span></p>
-      <p v-if="a.pair === null" class="note">One hash, the root, now stands for both leaves.</p>
+      <p class="hexline"><Txt k="merkle.pair.root"><template #value><Call v-if="c.at === 'pair'" :c="c" /><span v-else class="rootval">{{ a.pair === null ? hex(lv[1][0]) : c.tmp.pair ?? '\u00a0' }}</span></template></Txt></p>
+      <p v-if="a.pair === null" class="note"><Txt k="merkle.pair.note" /></p>
     </template>
 
     <template #tree>
       <Tree :lv="lv" :text="builtText" :cls="builtCls" @pick="(l, i) => a.hop && l === 0 && i === CH && leafGo?.()" />
       <Talk v-if="a.built !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'root'">One root now stands for every leaf at the bottom. Change any leaf and the root changes.</template>
-        <template v-else-if="t.k === 'hop'">Click the leaf <b>{{ hex(lv[0][CH]).slice(0, 4) }}…</b> to change it.</template>
-        <template v-else-if="t.k === 'changed'">One leaf changed, and so did every hash above it, up to the root. With the old leaf back, the old root returns.</template>
+        <template v-if="t.k === 'root'"><Txt k="merkle.tree.root" /></template>
+        <template v-else-if="t.k === 'hop'"><Txt k="merkle.tree.hop" :v="{ leaf: hex(lv[0][CH]).slice(0, 4) }" /></template>
+        <template v-else-if="t.k === 'changed'"><Txt k="merkle.tree.changed" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The root <b>{{ hex(kp.pk).slice(0, 4) }}…</b> stands for every leaf at the bottom.</p>
+      <p v-else class="narr"><Txt k="merkle.tree.summary" :v="{ root: hex(kp.pk).slice(0, 4) }" /></p>
     </template>
 
     <template #sign>
       <Tree :lv="lv" :cls="signCls" :way="{ leaf: IDX, to: a.path === null ? 3 : Math.max(0, a.path), still: true }" @pick="(l, i) => l === 1 && talk.answer(i === ((IDX >> 1) ^ 1), i)" />
       <Talk v-if="a.path !== null" :wait="t.wait" :button="!t.quiz" @go="talk.go()">
-        <template v-if="t.k === 'key'">Someone who only knows the root wants proof that the first leaf, <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]'">{{ hex(lv[0][IDX]).slice(0, 4) }}…</b>, is in the tree. Showing them every leaf would work, but there is a shorter way.</template>
-        <template v-else-if="t.k === 'sib'">To get from that leaf to the root, they need the hash next to it, <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX ^ 1) + '&quot;]'">{{ hex(lv[0][IDX ^ 1]).slice(0, 4) }}…</b>.</template>
-        <template v-else-if="t.k === 'rule'">With those two they can compute the node above. At every level they need one more hash, the neighbour of the node they just computed.</template>
-        <template v-else-if="t.k === 'quiz'">Click the hash they need at the next level up.<template v-if="t.wrong !== null">{{ ' ' }}<span class="no">Not that one, try again.</span></template></template>
-        <template v-else-if="t.k === 'right'">Right, <b :data-at="'.tn[data-l=&quot;1&quot;][data-i=&quot;' + ((IDX >> 1) ^ 1) + '&quot;]'">{{ hex(lv[1][(IDX >> 1) ^ 1]).slice(0, 4) }}…</b> is the neighbour of the node above.</template>
-        <template v-else-if="t.k === 'top'">One more level, and the next node up is the root. These 3 hashes, not every other leaf, are the proof of inclusion.</template>
+        <template v-if="t.k === 'key'"><Txt k="merkle.sign.key" :v="{ leaf: hex(lv[0][IDX]).slice(0, 4) }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]' } }" /></template>
+        <template v-else-if="t.k === 'sib'"><Txt k="merkle.sign.sib" :v="{ hash: hex(lv[0][IDX ^ 1]).slice(0, 4) }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX ^ 1) + '&quot;]' } }" /></template>
+        <template v-else-if="t.k === 'rule'"><Txt k="merkle.sign.rule" /></template>
+        <template v-else-if="t.k === 'quiz'"><Txt :k="t.wrong === null ? 'merkle.sign.quiz' : 'merkle.sign.quizWrong'" /></template>
+        <template v-else-if="t.k === 'right'"><Txt k="merkle.sign.right" :v="{ hash: hex(lv[1][(IDX >> 1) ^ 1]).slice(0, 4) }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;1&quot;][data-i=&quot;' + ((IDX >> 1) ^ 1) + '&quot;]' } }" /></template>
+        <template v-else-if="t.k === 'top'"><Txt k="merkle.sign.top" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The proof of inclusion for the first leaf is the 3 hashes beside its path.</p>
+      <p v-else class="narr"><Txt k="merkle.sign.summary" /></p>
     </template>
 
     <template #verify>
       <Tree :lv="lv" :text="verText" :cls="verCls" :way="{ leaf: IDX, to: a.climb === null ? 3 : Math.max(0, a.climb), still: true }" />
-      <p class="hexline">node above = <Call v-if="c.at === 'up'" :c="c" sep="|" /><span v-else class="upval">{{ c.tmp.up ?? (a.climb === null ? hex(kp.pk) : ' ') }}</span></p>
+      <p class="hexline"><Txt k="merkle.verify.nodeAbove"><template #value><Call v-if="c.at === 'up'" :c="c" sep="|" /><span v-else class="upval">{{ c.tmp.up ?? (a.climb === null ? hex(kp.pk) : ' ') }}</span></template></Txt></p>
       <Talk v-if="a.climb !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'leaf'">The checker has the root, the leaf <b :data-at="'.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]'">{{ hex(lv[0][IDX]).slice(0, 4) }}…</b>, and the 3 hashes of the proof. Nothing else.</template>
-        <template v-else-if="t.k === 'up'">Hashing the node together with its neighbour.</template>
-        <template v-else-if="t.k === 'one'">That is the node above. The same step repeats until the top.</template>
-        <template v-else-if="t.k === 'match'">The top node is <b data-at=".tn[data-l=&quot;3&quot;]">{{ hex(v.nodes[3]).slice(0, 4) }}…</b>, the same as the root. The leaf is in the tree.</template>
+        <template v-if="t.k === 'leaf'"><Txt k="merkle.verify.leaf" :v="{ leaf: hex(lv[0][IDX]).slice(0, 4) }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;0&quot;][data-i=&quot;' + (IDX) + '&quot;]' } }" /></template>
+        <template v-else-if="t.k === 'up'"><Txt k="merkle.verify.up" /></template>
+        <template v-else-if="t.k === 'one'"><Txt k="merkle.verify.one" /></template>
+        <template v-else-if="t.k === 'match'"><Txt k="merkle.verify.match" :v="{ root: hex(v.nodes[3]).slice(0, 4) }" :tags="{ point: { is: 'b', 'data-at': '.tn[data-l=&quot;3&quot;]' } }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
       <div v-else class="verdict px" :class="{ bad: !v.ok }" role="status">
-        <b>{{ v.ok ? 'VALID' : 'INVALID' }}</b>
-        <span>Climbing from the leaf with the 3 hashes of the proof ends on the root.</span>
+        <b>{{ txt(v.ok ? 'common.valid' : 'common.invalid') }}</b>
+        <span><Txt k="merkle.verify.verdict" /></span>
       </div>
     </template>
 
     <template #after="{ shown, ready }">
       <div v-if="phase === 'one' && shown >= 2 && ready" v-write class="gotcha">
-        <p>That was two leaves under one hash. The same step, repeated, puts any number of leaves under one root.</p>
-        <button type="button" class="btn px on" @click="goto('tree')">Gotcha</button>
+        <p>{{ txt('merkle.after') }}</p>
+        <button type="button" class="btn px on" @click="goto('tree')">{{ txt('common.gotcha') }}</button>
       </div>
     </template>
   </StepPage>

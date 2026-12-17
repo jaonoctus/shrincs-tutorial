@@ -1,0 +1,54 @@
+{
+  "title": "The proposed Bitcoin output",
+  "steps": {
+    "out": {
+      "title": "An output commits to a tree of scripts",
+      "action": "build"
+    },
+    "spend": {
+      "title": "Spending takes one script, its hashes and its signatures",
+      "action": "spend"
+    },
+    "exit": {
+      "title": "Two kinds of scripts",
+      "action": "compare"
+    }
+  },
+  "out": {
+    "o1": "Each box at the bottom is one way to spend the coins. It is a script that names one or more public keys.",
+    "o2": "The output stores only the root of the tree, 32 bytes. A 48-byte SHRINCS public key would not fit in an output by itself.",
+    "summary": "The output stores only the root. Each box at the bottom is one way to spend."
+  },
+  "spend": {
+    "s1": "To spend, the owner reveals one script and the 2 hashes beside its path, so anyone can climb to the root stored in the output.",
+    "s2": "Then it adds one signature for each key the script names.",
+    "summary": "Spending with <b>{script}</b>. Click another box at the bottom to spend with that one.",
+    "note": "The proposal defines no opcodes or encoding yet, so the P-521 sizes and the totals are rough estimates."
+  },
+  "table": {
+    "whatTheSpenderReveals": "what the spender reveals",
+    "bytes": "bytes"
+  },
+  "exit": {
+    "e1": "A script with only elliptic curve keys is cheap to spend today. If those curves ever come under threat, a soft fork can switch such scripts off.",
+    "e2": "Scripts that contain a SHRINCS key keep working, because SHRINCS relies only on hashing. A wallet should always include at least one.",
+    "summary": "Elliptic curve scripts can be switched off later. Scripts with a SHRINCS key keep working, so every wallet should include one."
+  },
+  "scripts": {
+    "both": "P-521 + secp256k1",
+    "deviceA": "SHRINCS, device A",
+    "mixed": "SHRINCS + P-521",
+    "deviceB": "SHRINCS, device B"
+  },
+  "witness": {
+    "p521": "P-521 signature (estimate)",
+    "schnorr": "secp256k1 Schnorr signature",
+    "shrincs": "SHRINCS signature, first use",
+    "script": {
+      "one": "Script: {n} public key and opcodes",
+      "other": "Script: {n} public keys and opcodes"
+    },
+    "path": "Path: 2 hashes and a header",
+    "total": "Total, roughly"
+  }
+}

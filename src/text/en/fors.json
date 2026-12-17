@@ -1,0 +1,76 @@
+{
+  "title": "FORS",
+  "hello": "2017. It arrived as part of SPHINCS+.",
+  "steps": {
+    "one": {
+      "title": "The private key is secrets, hashed into a tree",
+      "action": "build"
+    },
+    "keys": {
+      "title": "The public key is the hash of four roots",
+      "action": "hash"
+    },
+    "pick": {
+      "title": "Three bits of the digest pick one secret",
+      "action": "pick"
+    },
+    "forest": {
+      "title": "Every tree reveals one secret",
+      "action": "sign"
+    },
+    "verify": {
+      "title": "Verify by rebuilding the four roots",
+      "action": "verify"
+    }
+  },
+  "one": {
+    "caption": "8 secrets, known only to the signer",
+    "secrets": "The private key starts as eight secrets. Only the signer knows them.",
+    "leaf": "A leaf of the tree is the hash of a secret. The leaf can be shown to anyone, and the secret stays hidden behind it.",
+    "leaves": "The other seven leaves are made the same way, and pairs of hashes are hashed up to one root.",
+    "summary": "Each leaf is the hash of a secret. Eight secrets, one root.",
+    "leafIs": "leaf {i} = {value}"
+  },
+  "keys": {
+    "four": "The private key has four of these trees, each with its own eight secrets. Each tree has its own root.",
+    "pk": "The four roots are hashed together.",
+    "pkdone": "That one hash is the public key. It is fixed before any message exists.",
+    "real": "The forest drawn here is small so that it fits on the page. A real one is much larger, for example 14 trees with 4,096 secrets each.",
+    "summary": "Four trees of 8 secrets are the private key here, and the hash of their four roots is the public key. A real forest has, for example, 14 trees of 4,096 secrets.",
+    "publicKey": "public key = {value}"
+  },
+  "pick": {
+    "caption": "8 secrets, known only to the signer",
+    "bits": "The first 3 bits of the digest are <b>{bits}</b>, which is the number <b>{n}</b>. They point at box <point>{n}</point> at the bottom.",
+    "flip": "Click one of the 3 highlighted bits to flip it.",
+    "flipped": "Now they are <b>{bits}</b>, which is <b>{n}</b>, so another box is picked. A different message has different bits and reveals different secrets.",
+    "reveal": "The signer reveals the secret behind that box. The message did not create it, the message only chose which of the eight to reveal.",
+    "check": "Anyone can hash the revealed secret and get box <point>{n}</point>. That shows it is the right secret.",
+    "path": "The signer adds the 3 hashes beside the path, so the box can be tied to the root.",
+    "summary": "The bits <b>{bits}</b> = <b>{n}</b> pick the secret to reveal. Its hash is box <b>{n}</b>, and 3 hashes tie that box to the root.",
+    "secretIs": "revealed secret {i} = {value}"
+  },
+  "forest": {
+    "again": "Three bits only cover a small part of the digest. Every further group of 3 bits picks a secret in the next tree.",
+    "second": "The next 3 bits are <b>{bits}</b> = <b>{n}</b>, so the second tree reveals its secret <point>{n}</point>.",
+    "quiz": "The next 3 bits are <b>{bits}</b> = <b>{n}</b>. In the third tree, click the numbered box whose secret is revealed.",
+    "right": "Right, <b>{bits}</b> is <b>{n}</b>. The last tree does the same with the bits <b>{lastBits}</b>.",
+    "sig": "The signature is these 4 secrets, each with its 3 hashes.",
+    "few": "Every signature gives away one secret per tree. A forger needs a digest that points only at secrets already given away, which stays unlikely for a few signatures. So one forest may sign a few messages, not many.",
+    "summary": "The signature is 4 secrets, each with 3 hashes. One forest may sign a few messages, not many.",
+    "note": "Click any bit to flip it and see another secret picked.",
+    "quizWrong": "The next 3 bits are <b>{bits}</b> = <b>{n}</b>. In the third tree, click the numbered box whose secret is revealed. <no>Not that one, try again.</no>"
+  },
+  "verify": {
+    "start": "The verifier computes the same bits from the message, hashes each revealed secret, and climbs each tree with its 3 hashes.",
+    "roots": "The four roots it found are hashed together.",
+    "match": "The result is <b>{hash}…</b>, the same as the public key.",
+    "verdict": "The four rebuilt roots hash to the public key.",
+    "rootsHash": "H(roots) = {value}"
+  },
+  "rootN": "root {i}",
+  "secretN": "secret {i}",
+  "treeN": "tree {i}",
+  "bitsLabel": "First bits of the digest: {bits}",
+  "flipLabel": "Flip bit {i}"
+}

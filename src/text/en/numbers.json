@@ -1,0 +1,54 @@
+{
+  "title": "Numbers",
+  "hello": [
+    "Hi!",
+    "I will walk you through SHRINCS, one building block at a time.",
+    "First things first, let's talk about numbers!"
+  ],
+  "steps": {
+    "dec": {
+      "title": "Decimal",
+      "action": "count"
+    },
+    "bin": {
+      "title": "Binary",
+      "action": "count"
+    },
+    "hex": {
+      "title": "Hexadecimal",
+      "action": "count"
+    }
+  },
+  "bar": {
+    "dec1": "Decimal has <ten>ten digits</ten>.",
+    "dec2": "After <b>9</b> the digits run out, so <new>a new position starts</new>.",
+    "bin1": "Binary has <two>two digits</two>. Each one is called a bit.",
+    "bin2": "After <b>1</b> the digits run out, so <new>a new position starts</new>.",
+    "hex1": "Hexadecimal has <sixteen>sixteen digits</sixteen>.",
+    "hex2": "After <b>f</b> the digits run out, so <new>a new position starts</new>."
+  },
+  "after": {
+    "dec": [
+      "I hope you already knew decimal from school, lol.",
+      "We call that base-10.",
+      "Now let's see base-2, or binary!"
+    ],
+    "bin": [
+      "Now let's see base-16, or hexadecimal!"
+    ],
+    "hex": [
+      "These are just different ways of writing the same numbers.",
+      "The logic is always the same.",
+      "No more digits? A new position starts."
+    ]
+  },
+  "count": {
+    "first": "Let's count up to {n}.",
+    "again": "Let's count up to {n} again."
+  },
+  "digits": "The {n} digits",
+  "counter": {
+    "empty": "Nothing counted yet",
+    "value": "{n} written as {digits}"
+  }
+}

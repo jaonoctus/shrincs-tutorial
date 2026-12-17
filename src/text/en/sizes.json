@@ -1,0 +1,23 @@
+{
+  "title": "Signature sizes side by side",
+  "steps": {
+    "bars": {
+      "title": "Bytes per signature",
+      "action": "compare"
+    }
+  },
+  "bars": {
+    "sum": "The blue bars are SHRINCS. With a counter it starts at under 9 times today's Schnorr signature. Without one it is still 26% smaller than the smallest SLH-DSA.",
+    "summary": "The blue bars are SHRINCS. It is under 9 times Schnorr with a counter, and 26% smaller than the smallest SLH-DSA without one."
+  },
+  "rows": {
+    "schnorr": "Schnorr, used by Bitcoin today",
+    "wotsc": "WOTS+C, one-time",
+    "shrincsFirst": "SHRINCS with counter, 1st signature",
+    "winternitz": "Winternitz with checksum, one-time",
+    "lamport": "Lamport",
+    "shrincsLast": "SHRINCS with counter, 255th signature",
+    "shrincsRecovery": "SHRINCS without counter",
+    "slhdsa": "SLH-DSA-SHA2-128s"
+  }
+}

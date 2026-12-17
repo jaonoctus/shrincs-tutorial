@@ -1,5 +1,6 @@
 <script setup>
 import Tree from './Tree.vue'
+import { txt } from '../text/index.js'
 // The whole hypertree at a glance: 1 tree, then 4, then 16, and the 64 forests under them. Every leaf of a tree
 // sits exactly above the tree (or forest) that its key signs, joined by a short tick.
 // all[k] = the trees of layer k (0 = top), each as Merkle levels. The functions decide what each part shows.
@@ -13,7 +14,7 @@ defineProps({
   tick: { type: Function, default: () => '' }, // tick(k, j): the tick under leaf j of layer k: '', 'on', 'faint'
   forest: { type: Function, default: () => '' }, // forest(j): '', 'on', 'dim', 'faint'
 })
-const CAPS = ['top tree, 4 keys', '4 trees, 16 keys', '16 trees, 64 keys']
+const CAPS = txt('tree.layers')
 const cols = n => ({ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` })
 </script>
 
@@ -32,7 +33,7 @@ const cols = n => ({ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` })
         </div>
       </template>
       <div class="frs" :class="{ off: !forests }"><i v-for="j in 64" :key="j" :class="forest(j - 1)"></i></div>
-      <p class="cap" :class="{ off: !forests }">64 forests</p>
+      <p class="cap" :class="{ off: !forests }">{{ txt('tree.forests') }}</p>
     </div>
   </div>
 </template>

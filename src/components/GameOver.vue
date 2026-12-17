@@ -2,6 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { guide, retry, closed, IRIS } from '../guide.js'
 import { hole, reach } from '../iris.js'
+import { txt } from '../text/index.js'
 // The easter egg's ending, as old cartoons end: a black circle closes on the character, stops for a moment around its
 // face, and shuts. Then "Game over", with the one choice left. Retry: back to the first thing the character was saying.
 const first = ref(null), iris = ref(null), dark = ref(false) // dark: the circle has shut
@@ -34,13 +35,13 @@ const RETRY = '184,48 200,64 184,80 184,64 168,32 168,96 168,64 152,64 136,64 12
 </script>
 
 <template>
-  <div v-if="guide.over" class="over" :class="{ dark }" role="dialog" aria-modal="true" aria-label="Game over" @keydown.stop @click.stop>
+  <div v-if="guide.over" class="over" :class="{ dark }" role="dialog" aria-modal="true" :aria-label="txt('common.gameOver.label')" @keydown.stop @click.stop>
     <canvas v-if="!dark" ref="iris" aria-hidden="true"></canvas>
     <template v-else>
-      <h2>GAME OVER</h2>
+      <h2>{{ txt('common.gameOver.title') }}</h2>
       <button ref="first" type="button" class="btn px on" @click="retry">
         <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><rect v-for="(q, k) in RETRY" :key="k" :x="q[0]" :y="q[1]" width="14" height="14" rx="1" /></svg>
-        Retry
+        {{ txt('common.gameOver.retry') }}
       </button>
     </template>
   </div>

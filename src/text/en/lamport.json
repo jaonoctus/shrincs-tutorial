@@ -1,0 +1,209 @@
+{
+  "title": "Lamport",
+  "hello": [
+    "Lamport is a digital signature scheme.",
+    "It relies solely on hash functions.",
+    "This one is from 1979!"
+  ],
+  "steps": {
+    "secret": {
+      "title": "One secret is a random number",
+      "action": "generate"
+    },
+    "pub": {
+      "title": "Hash it to get its public value",
+      "action": "hash"
+    },
+    "sk": {
+      "title": "The private key is two secrets for every bit",
+      "action": "generate"
+    },
+    "pk": {
+      "title": "The public key is the hash of every secret",
+      "action": "hash"
+    },
+    "sign": {
+      "title": "Sign by revealing one secret per bit",
+      "action": "sign"
+    },
+    "verify": {
+      "title": "Verify by hashing what was revealed",
+      "action": "verify"
+    },
+    "first": {
+      "title": "The first signature revealed half of the private key",
+      "action": "sign"
+    },
+    "second": {
+      "title": "Sign a second message with the same key",
+      "action": "sign"
+    },
+    "forge": {
+      "title": "A forger signs a third message",
+      "action": "forge"
+    },
+    "grind": {
+      "title": "The forger tries many messages",
+      "action": "grind"
+    }
+  },
+  "pk": {
+    "quiz": "Bit <b>{i}</b> of the digest is <b>{bit}</b>. Click the value in that row that the verifier compares the hash with.",
+    "tableLabel": "Public key, one row per digest bit. Scroll to see all 128 rows."
+  },
+  "sign": {
+    "quiz": "Bit <b>{i}</b> of the digest is <b>{bit}</b>. <keep>Click the secret the signer reveals for it in the table.</keep>",
+    "right": "Right. Bit <b>{i}</b> is <b>{bit}</b>, so the signer reveals the <b>secret for {bit}</b>.",
+    "row": "Bit <b>{i}</b> of the digest is <point>{bit}</point>.",
+    "intro": "<digest>The digest</digest> of the message, as bits.",
+    "rule": "A <zero>0</zero> reveals the <b>secret for 0</b>, a <one>1</one> reveals the <b>secret for 1</b>.",
+    "take": "The signer takes <private>the private key</private>.",
+    "quizWrong": "Bit <b>{i}</b> of the digest is <b>{bit}</b>. <keep>Click the secret the signer reveals for it in the table.</keep> <no>Not that one, try the other.</no>",
+    "rowSecret": "Bit <b>{i}</b> of the digest is <point>{bit}</point>, so the signer reveals the <secret>secret for {bit}</secret>.",
+    "rest": "Now the rest of the bits.",
+    "summary": "These 128 secrets are the signature.",
+    "tableLabel": "Signature, one row per digest bit. Scroll to see all 128 rows.",
+    "note": "Half of the private key is now public.",
+    "told": [
+      "You just signed a message using nothing but a hash function.",
+      "2,048 bytes for one signature. A Bitcoin signature today is 64."
+    ]
+  },
+  "forge": {
+    "pairsLabel": "{n} of 128 bits have both secrets public, and the forger misses {missing} secrets",
+    "legend": "Every bit is a pair of squares, its secret for 0 above its secret for 1. A lit square is public, and a bright pair has both public. Red is a secret the forger needs and does not have.",
+    "g1": "The forger found <b>{found}</b> of them. Only <miss>{missing}</miss> are missing.",
+    "g0": "The forger's message needs one secret per bit.",
+    "gfill": "The forger looks for each secret in the two signatures.",
+    "tableLabel": "Forgery attempt, one row per digest bit. Scroll to see all 128 rows.",
+    "message": "Forger's message",
+    "placeholder": "type a third message",
+    "foundIn": [
+      "missing",
+      "first signature",
+      "second signature",
+      "both signatures"
+    ],
+    "unknown": "unknown"
+  },
+  "grind": {
+    "tryLabel": "This try misses {n} of the 128 secrets it needs",
+    "k0": "The forger adds random bytes to the message and hashes it again.",
+    "krun": "The forger keeps the try that misses the fewest secrets.",
+    "kall": "After <b>{n}</b> tries a message misses nothing. The forger can sign it without the private key.",
+    "k1": "After <b>{n}</b> tries the best message still misses <b>{missing}</b> secrets. Every signature made with this key makes it easier, so a Lamport key signs one message and no more.",
+    "label": "Grinding progress",
+    "legend": "Red is a secret this message needs and does not have.",
+    "stats": {
+      "tries": "tries",
+      "message": "message",
+      "missing": "missing",
+      "speed": "speed"
+    },
+    "missingOf": "{n} of 128",
+    "rate": "{n} tries per second",
+    "measuring": "measuring",
+    "ladder": {
+      "one": "full forgery after {n} signature",
+      "other": "full forgery after {n} signatures"
+    },
+    "now": "{time} (now)",
+    "stop": "Stop"
+  },
+  "bitN": "bit {i}",
+  "secret": {
+    "note": "16 random bytes that only the signer knows."
+  },
+  "pub": {
+    "note": "The hash of the secret can be shown to anyone."
+  },
+  "sk": {
+    "tableLabel": "Private key, one row per digest bit. Scroll to see all 128 rows."
+  },
+  "table": {
+    "bit": "bit",
+    "secretFor0": "secret for 0",
+    "secretFor1": "secret for 1",
+    "hSecretFor0": "H(secret for 0)",
+    "hSecretFor1": "H(secret for 1)",
+    "value": "value",
+    "secretNeeded": "secret needed",
+    "foundIn": "found in",
+    "signature": "signature",
+    "hSignature": "H(signature)",
+    "publicKey": "public key"
+  },
+  "first": {
+    "f1": "This is the signature made before. One secret of every pair is now public.",
+    "tableLabel": "First signature, one row per digest bit. Scroll to see all 128 rows.",
+    "told": [
+      "This scheme is called a One-Time Signature (OTS).",
+      "Here we are going to understand why."
+    ]
+  },
+  "second": {
+    "s0": "The second digest has other bits, so it picks other secrets.",
+    "fill": "One more secret revealed for each bit.",
+    "s1": "The two digests differ in <b>{n}</b> bits. For those, both secrets are now public.",
+    "tableLabel": "Second signature, one row per digest bit. Scroll to see all 128 rows.",
+    "message": "Second message",
+    "placeholder": "type a different message",
+    "told": [
+      "Now let's pretend we are someone else.",
+      "All we saw were those two signatures.",
+      "Let's try to impersonate the signer."
+    ]
+  },
+  "verify": {
+    "intro": "The verifier receives <message>the message</message> and <signature>its signature</signature>.",
+    "copy0": "The verifier <computes>computes the digest of the message.</computes>",
+    "copy1": "The verifier takes <signature>the signature</signature>.",
+    "hash": "The verifier <hashes>hashes the signature</hashes> value for bit <b>{i}</b>.",
+    "look": "Bit <b>{i}</b> of the digest is <b>{bit}</b>, so this hash must equal <b>H(secret for {bit})</b> in the public key.",
+    "match": "They are the same, so bit <b>{i}</b> checks out.",
+    "rule": "The hash is compared with <b>H(secret for 0)</b> when the bit is <b>0</b>, <b>H(secret for 1)</b> when it is <b>1</b>.",
+    "quiz": "Bit <b>{i}</b> of the digest is <b>{bit}</b>. Next, pick the value this hash must equal in the public key table.",
+    "wrong": "Not that one. The values are different, so try the other.",
+    "right": "Right. They are the same, so bit <b>{i}</b> checks out.",
+    "rest": "Now the rest of the bits.",
+    "tableLabel": "Verification, one row per digest bit. Scroll to see all 128 rows.",
+    "verdict": "{n} of 128 revealed secrets hash to the public key.",
+    "hashButton": "hash",
+    "signature": "signature"
+  },
+  "regenerate": "regenerate",
+  "time": {
+    "instant": "less than a second",
+    "second": {
+      "one": "about {n} second",
+      "other": "about {n} seconds"
+    },
+    "minute": {
+      "one": "about {n} minute",
+      "other": "about {n} minutes"
+    },
+    "hour": {
+      "one": "about {n} hour",
+      "other": "about {n} hours"
+    },
+    "day": {
+      "one": "about {n} day",
+      "other": "about {n} days"
+    },
+    "year": {
+      "one": "about {n} year",
+      "other": "about {n} years"
+    },
+    "million": "about {n} million years",
+    "billion": "about {n} billion years",
+    "trillion": "about {n} trillion years",
+    "quadrillion": "about {n} quadrillion years",
+    "quintillion": "about {n} quintillion years",
+    "sextillion": "about {n} sextillion years",
+    "septillion": "about {n} septillion years"
+  },
+  "after": {
+    "one": "That was one secret and its hash. A real Lamport key does this 256 times, with two secrets for each of the 128 bits in a message digest.",
+    "all": "Now see what a second signature with the same key gives away."
+  }
+}

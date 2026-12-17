@@ -1,5 +1,6 @@
 <script setup>
 import Tree from './Tree.vue'
+import { txt } from '../text/index.js'
 // The way through a hypertree that one signature takes, at full size: one tree per layer, the key used in each joined by a
 // dashed line to the root (or the forest) it signs.
 const props = defineProps({
@@ -22,6 +23,6 @@ const x = k => (props.layers[k].leaf + .5) / props.layers[k].lv[0].length * 100
       </div>
       <svg class="hlink" :class="{ off: !shown(k) || !shown(k + 1), on: link(k) }" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path :d="`M${x(k)} 0V15H50V30`" /></svg>
     </template>
-    <div class="hforest" :class="{ off: !shown(3) }"><i v-for="j in 4" :key="j" aria-hidden="true"></i><b>forest {{ forest }}</b></div>
+    <div class="hforest" :class="{ off: !shown(3) }"><i v-for="j in 4" :key="j" aria-hidden="true"></i><b>{{ txt('tree.forest', { i: forest }) }}</b></div>
   </div>
 </template>

@@ -1,0 +1,117 @@
+{
+  "title": "Winternitz",
+  "hello": "1979 as well. Robert Winternitz suggested it to Ralph Merkle, who put it in his paper.",
+  "steps": {
+    "chain": {
+      "title": "A chain is a secret hashed again and again",
+      "action": "hash"
+    },
+    "digit": {
+      "title": "One hex digit of the message digest picks what to reveal",
+      "action": "pick"
+    },
+    "sk": {
+      "title": "The private key is one chain per digit",
+      "action": "generate"
+    },
+    "pk": {
+      "title": "The public key is the end of every chain",
+      "action": "hash"
+    },
+    "sign": {
+      "title": "Sign by walking each chain by its digit",
+      "action": "sign"
+    },
+    "sum": {
+      "title": "The checksum adds three more chains",
+      "action": "add"
+    },
+    "verify": {
+      "title": "Verify by finishing every chain",
+      "action": "verify"
+    }
+  },
+  "chain": {
+    "l1": "The first value is a secret. The second is the hash of the first.",
+    "l2": "The third is the hash of the second. Every value is the hash of the one above it.",
+    "lrest": "And so on, 15 hashes in all.",
+    "summary": "Every value is the hash of the one above it. The first is the secret, the last is public.",
+    "tableLabel": "One hash chain, 16 values",
+    "valueAbove": "value above"
+  },
+  "table": {
+    "hashes": "hashes",
+    "value": "value",
+    "chain": "chain",
+    "secret": "secret",
+    "endOfChainHashed": "end of the chain (secret hashed 15 times)",
+    "digit": "digit",
+    "signature": "signature",
+    "endOfChainPublic": "end of the chain (public)",
+    "hashedToTheEnd": "hashed to the end",
+    "publicKey": "public key"
+  },
+  "digit": {
+    "d1": "A hex digit is a number from 0 to 15. Take the digit <b>{digit}</b>, which is <b>{n}</b>.",
+    "d2": "To sign the digit <b>{digit}</b>, the signer reveals the value after <b>{n}</b> hashes.",
+    "d3": "Anyone can hash it <b>{n}</b> more times and reach the public end of the chain. Nobody can go back up toward the secret.",
+    "summary": "The digit is the number of hashes. From the revealed value anyone can reach the end of the chain, and nobody can go back up.",
+    "signature": "signature for digit {digit} = {value}"
+  },
+  "sk": {
+    "tableLabel": "Private key, one chain per digit"
+  },
+  "pk": {
+    "p1": "The secret of chain <b>0</b>, hashed 15 times, gives the end of that chain. The signer does the same for all 32 chains.",
+    "prest": "Now the rest of the chains.",
+    "tableLabel": "Public key, the end of every chain"
+  },
+  "sign": {
+    "intro": "The digest of the message, as 32 hex digits. To sign it, the signer needs the private key.",
+    "take": "The signer takes the private key.",
+    "row": "Digit <b>{i}</b> is <point>{digit}</point>.",
+    "rule": "Every digit says how many times its chain's secret is hashed. The signer does the same for all 32 digits.",
+    "quiz": "Digit <b>{i}</b> of the digest is <point>{digit}</point>. Click how many times its secret is hashed.",
+    "wrong": "<no>Not that one.</no> Digit <b>{i}</b> is <b>{digit}</b>, but this secret was hashed <b>{tried}</b> times. Try again.",
+    "right": "Right. Digit <b>{i}</b> is <b>{digit}</b>, so the secret is hashed <point>{n}</point> times. The other 29 digits work the same way.",
+    "rest": "Now the rest of the digits.",
+    "summary": "One value revealed for each digit. These 32 values are the signature.",
+    "groupLabel": "Number of hashes",
+    "tableLabel": "Signature, one row per digest digit",
+    "rowTimes": "Digit <b>{i}</b> is <point>{digit}</point>, so the signer hashes that chain's secret <times>{n}</times> times and reveals the result.",
+    "wrongLetter": "<no>Not that one.</no> Digit <b>{i}</b> is <b>{digit}</b> (<b>{n}</b>), but this secret was hashed <b>{tried}</b> times. Try again.",
+    "digitsLabel": "Digest digits: {digits}",
+    "told": "Looks finished, right? It is not safe yet."
+  },
+  "sum": {
+    "c1": "Anyone can hash a signature value once more. That gives the value for the next digit up, so the signature would also fit a different digest.",
+    "cadd": "For every digit, the signer takes <nb>15 − digit</nb> and adds it to a running total.",
+    "crest": "The same for the other 30 digits.",
+    "c2": "So the signer adds up <nb>15 − digit</nb> over all 32 digits. Here the sum is <b>{sum}</b>, which is <b>{hex}</b> in hex. If any digit goes up, this sum goes down.",
+    "summary": "The checksum <b>{sum}</b> = <b>{hex}</b> is signed by three more chains, so no digit can be raised without another one having to go down.",
+    "tableLabel": "The three checksum chains",
+    "totalIs": "total = "
+  },
+  "verify": {
+    "intro": "The verifier receives <message>the message</message> and <signature>its signature</signature>, which is 35 values, one per chain.",
+    "copy0": "The verifier <computes>computes the digest of the message.</computes>",
+    "copy1": "The verifier takes <signature>the signature</signature>.",
+    "hash": "Digit <b>{i}</b> is <point>{digit}</point>, so <b>{n}</b> hashes are already done. The verifier does the other <b>{left}</b>.",
+    "look": "That must be the end of chain <b>{i}</b> in the public key.",
+    "match": "The two values are the same, so digit <point>{i}</point> checks out.",
+    "rule": "Every signature value is hashed <nb>15 − digit</nb> more times and compared with the end of its chain. The verifier does the same for all 35 chains.",
+    "quiz": "Digit <b>{i}</b> is <b>{digit}</b>. Click how many more hashes finish its chain.",
+    "wrong": "<no>Not that one.</no> After <b>{tried}</b> more hashes the result is not the end of chain <b>{i}</b> in the public key. Try again.",
+    "right": "Right, <b>{left}</b> more hashes, and the result equals the end of chain <point>{i}</point>. The other chains work the same way.",
+    "rest": "Now the rest of the chains, including the three checksum chains.",
+    "groupLabel": "Number of hashes",
+    "tableLabel": "Verification, one row per chain",
+    "verdict": "All 35 chains end on the public key.",
+    "quizLetter": "Digit <b>{i}</b> is <b>{digit}</b>, which is <b>{n}</b>. Click how many more hashes finish its chain.",
+    "told": [
+      "560 bytes, down from 2,048. Same message.",
+      "The price is time. Every digit costs up to 15 hashes, to sign and again to verify."
+    ]
+  },
+  "after": "That was one chain signing one digit. A message digest has 32 hex digits, so a real key has one chain for each of them."
+}

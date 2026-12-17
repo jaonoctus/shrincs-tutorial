@@ -1,0 +1,49 @@
+{
+  "title": "WOTS+C",
+  "hello": "This one is from 2022. WOTS is the Winternitz scheme you just saw.",
+  "steps": {
+    "sum": {
+      "title": "No checksum, so the digits must add up to 240",
+      "action": "add up"
+    },
+    "grind": {
+      "title": "A counter, tried until the sum fits",
+      "action": "search"
+    },
+    "sign": {
+      "title": "Sign and verify with 32 chains",
+      "action": "sign"
+    }
+  },
+  "sum": {
+    "s1": "Drop the three checksum chains. The new rule is that the 32 digits must add up to exactly <b>{target}</b>. Then raising one digit still forces another one down.",
+    "summary": "The 32 digits must add up to exactly <b>{target}</b>. These add up to <b>{partial}</b>.",
+    "s2": "These digits add up to <b>{partial}</b>, not <b>{target}</b>, so they cannot be signed.",
+    "s2fits": "These digits add up to <b>{partial}</b>.",
+    "digits": "Digits: {digits}",
+    "total": "sum of the 32 digits = {sum}"
+  },
+  "grind": {
+    "try": "Counter <b>{counter}</b> gives digits that add up to <point>{sum}</point>. That is not <b>{target}</b>, so the signer tries the next counter.",
+    "rest": "Trying one counter after another.",
+    "hit": "Counter <b>{counter}</b> gives exactly <point>{target}</point>. The signer keeps it and puts it in the signature.",
+    "summary": "Counter <b>{counter}</b> gives exactly <b>{target}</b>, after <b>{n}</b> tries. It goes into the signature.",
+    "tableLabel": "Every counter tried and the sum of its digits",
+    "rule": "digits = H(counter ‖ message)"
+  },
+  "table": {
+    "counter": "counter",
+    "digits": "digits",
+    "sum": "sum",
+    "chain": "chain",
+    "digit": "digit",
+    "signature": "signature",
+    "hashedToPublicKey": "hashed to the end = public key"
+  },
+  "sign": {
+    "same": "The digits of counter <b>{counter}</b> are signed with 32 chains, exactly as before. The verifier recomputes the digits from the counter, checks that they add up to <b>{target}</b>, and finishes every chain.",
+    "summary": "The signature is the counter <b>{counter}</b> and 32 chain values, three chains fewer than with a checksum.",
+    "tableLabel": "Signature and verification, one row per chain",
+    "verdict": "The digits add up to {target} and all 32 chains end on the public key."
+  }
+}

@@ -8,6 +8,8 @@ import { nav } from '../nav.js'
 import StepPage from '../components/StepPage.vue'
 import { useAsides } from '../guide.js'
 import Talk from '../components/Talk.vue'
+import { txt } from '../text/index.js'
+import Txt from '../components/Txt.js'
 
 const props = defineProps({ msg: String, part: String })
 const msg = inject('msg')
@@ -28,15 +30,15 @@ const SLOW = 2
 
 const STEPS = {
   one: [
-    { k: 'chain', title: 'A chain is a secret hashed again and again', action: 'hash' },
-    { k: 'digit', title: 'One hex digit of the message digest picks what to reveal', action: 'pick' },
+    { k: 'chain', ...txt('winternitz.steps.chain') },
+    { k: 'digit', ...txt('winternitz.steps.digit') },
   ],
   all: [
-    { k: 'sk', title: 'The private key is one chain per digit', action: 'generate' },
-    { k: 'pk', title: 'The public key is the end of every chain', action: 'hash' },
-    { k: 'sign', title: 'Sign by walking each chain by its digit', action: 'sign', msg: true },
-    { k: 'sum', title: 'The checksum adds three more chains', action: 'add' },
-    { k: 'verify', title: 'Verify by finishing every chain', action: 'verify' },
+    { k: 'sk', ...txt('winternitz.steps.sk') },
+    { k: 'pk', ...txt('winternitz.steps.pk') },
+    { k: 'sign', ...txt('winternitz.steps.sign'), msg: true },
+    { k: 'sum', ...txt('winternitz.steps.sum') },
+    { k: 'verify', ...txt('winternitz.steps.verify') },
   ],
 }
 const phase = ref('one')
@@ -70,10 +72,10 @@ async function play(k, live) {
     a.chain = 1
     await sleep(600); if (!live()) return
     // the second value is the hash of the first, shown as a call; the rest follow directly
-    if (!await calc.run({ id: 'l1', fn: 'H', hold: 'value above', from: rowsOf('chain')[0]?.children[1], text: hex(links.value[0]), target: hex(links.value[1]), live })) return
+    if (!await calc.run({ id: 'l1', fn: 'H', hold: txt('winternitz.chain.valueAbove'), from: rowsOf('chain')[0]?.children[1], text: hex(links.value[0]), target: hex(links.value[1]), live })) return
     a.chain = 2
     if (!await ask('l1')) return
-    if (!await calc.run({ id: 'l2', fn: 'H', hold: 'value above', from: rowsOf('chain')[1]?.children[1], text: hex(links.value[1]), target: hex(links.value[2]), live })) return
+    if (!await calc.run({ id: 'l2', fn: 'H', hold: txt('winternitz.chain.valueAbove'), from: rowsOf('chain')[1]?.children[1], text: hex(links.value[1]), target: hex(links.value[2]), live })) return
     a.chain = 3
     if (!await ask('l2')) return
     talk.say('lrest')
@@ -104,7 +106,7 @@ async function play(k, live) {
     // counting them. The first hash is shown as the call H(secret), with the secret carried in from the private key;
     // the second as H(of the value it just gave); the rest follow quickly, the value changing with every mark.
     a.hopRow = 0; a.hops = 0
-    if (!await calc.run({ id: 'p0', fn: 'H', hold: 'secret', from: rowsOf('sk')[0]?.children[1], text: hex(kp.value.sk[0]), target: hex(links.value[1]), live })) return
+    if (!await calc.run({ id: 'p0', fn: 'H', hold: txt('common.secret'), from: rowsOf('sk')[0]?.children[1], text: hex(kp.value.sk[0]), target: hex(links.value[1]), live })) return
     a.hops = 1
     await sleep(500); if (!live()) return
     c.fn = 'H'; c.arg = hex(links.value[1]); c.at = 'p0'
@@ -148,7 +150,7 @@ async function play(k, live) {
         c.tmp[id] = hex(sk)
         return live()
       }
-      if (!await calc.run({ point, id, fn: 'H', hold: 'secret', from: tr?.children[2], text: hex(sk), target: link(1), live })) return false
+      if (!await calc.run({ point, id, fn: 'H', hold: txt('common.secret'), from: tr?.children[2], text: hex(sk), target: link(1), live })) return false
       a.sHops = 1
       await sleep(400); if (!live()) return false
       for (let k = 2; k <= n; k++) {
@@ -224,7 +226,7 @@ async function play(k, live) {
     a.done = null; a.sRow = null
     await sleep(500); if (!live()) return
     box.sign?.scrollTo({ top: 0, behavior: 'smooth' })
-    tell('hole', 'Looks finished, right? It is not safe yet.')
+    tell('hole', txt('winternitz.sign.told'))
   } else if (k === 'sum') {
     await sleep(500); if (!live()) return
     if (!await ask('c1')) return
@@ -251,7 +253,7 @@ async function play(k, live) {
       const open = (e, text) => { if (text !== undefined) e.textContent = text; e.style.width = e.scrollWidth + 'px'; e.classList.add('in') }
       const shut = (...es) => es.forEach(e => { e.style.width = '0px'; e.classList.remove('in') })
       const hexa = piece(row, ''), eq1 = piece(row, ' = '), pre = piece(row, '15 − '), num = piece(row, ''), eq2 = piece(row, ' = '), res = piece(row, '')
-      piece(tot, 'total = ').classList.add('in'); tot.firstChild.style.width = 'auto'
+      piece(tot, txt('winternitz.sum.totalIs')).classList.add('in'); tot.firstChild.style.width = 'auto'
       const sum = piece(tot, '0'), plus = piece(tot, ' + '), add = piece(tot, '')
       sum.classList.add('in'); sum.style.width = 'auto'
       // a value travels from where it stands (a rectangle) into a piece that has been opened for it and is still blank
@@ -488,7 +490,7 @@ async function play(k, live) {
     a.vdone = SLOW + 1; a.ok = false; a.vcur = null; a.vRow = null; talk.say('rest')
     await sleep(400); if (!live()) return
     if (!await fillRows(box.verify, n => { a.vdone = n }, SLOW + 2, 35, live)) return
-    tell('valid', '560 bytes, down from 2,048. Same message.', 'The price is time. Every digit costs up to 15 hashes, to sign and again to verify.')
+    tell('valid', ...txt('winternitz.verify.told'))
   }
   talk.say(null)
 }
@@ -517,18 +519,18 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 </script>
 
 <template>
-  <StepPage ref="page" id="winternitz" :last="phase === 'all'" n="2" title="Winternitz" hello="1979 as well. Robert Winternitz suggested it to Ralph Merkle, who put it in his paper." :steps="steps" :prime="prime" :play="play" @reset="reset">
+  <StepPage ref="page" id="winternitz" :last="phase === 'all'" n="2" :title="txt('winternitz.title')" :hello="txt('winternitz.hello')" :steps="steps" :prime="prime" :play="play" @reset="reset">
     <template #chain>
       <Talk v-if="a.chain !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'l1'">The first value is a secret. The second is the hash of the first.</template>
-        <template v-else-if="t.k === 'l2'">The third is the hash of the second. Every value is the hash of the one above it.</template>
-        <template v-else-if="t.k === 'lrest'">And so on, 15 hashes in all.</template>
+        <template v-if="t.k === 'l1'"><Txt k="winternitz.chain.l1" /></template>
+        <template v-else-if="t.k === 'l2'"><Txt k="winternitz.chain.l2" /></template>
+        <template v-else-if="t.k === 'lrest'"><Txt k="winternitz.chain.lrest" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">Every value is the hash of the one above it. The first is the secret, the last is public.</p>
-      <div :ref="setBox('chain')" class="lamwrap scroll" tabindex="0" role="region" aria-label="One hash chain, 16 values">
+      <p v-else class="narr"><Txt k="winternitz.chain.summary" /></p>
+      <div :ref="setBox('chain')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.chain.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:70px">hashes</th><th>value</th></tr></thead>
+          <thead><tr><th style="width:70px">{{ txt('winternitz.table.hashes') }}</th><th>{{ txt('winternitz.table.value') }}</th></tr></thead>
           <tbody>
             <tr v-for="k in 16" :key="k">
               <td class="ix ctr">{{ k - 1 }}</td>
@@ -541,20 +543,20 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 
     <template #digit>
       <div class="strip" aria-hidden="true"><i v-for="d in 16" :key="d" :class="{ on: a.digit !== 0 && d - 1 === DEMO }">{{ X(d - 1) }}</i></div>
-      <p class="hexline">signature for digit {{ X(DEMO) }} = <span class="demoslot">{{ a.digit === null || a.digit >= 2 ? hex(links[DEMO]) : ' ' }}</span></p>
+      <p class="hexline"><Txt k="winternitz.digit.signature" :v="{ digit: X(DEMO) }"><template #value><span class="demoslot">{{ a.digit === null || a.digit >= 2 ? hex(links[DEMO]) : ' ' }}</span></template></Txt></p>
       <Talk v-if="a.digit !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'd1'">A hex digit is a number from 0 to 15. Take the digit <b>{{ X(DEMO) }}</b>, which is <b>{{ DEMO }}</b>.</template>
-        <template v-else-if="t.k === 'd2'">To sign the digit <b>{{ X(DEMO) }}</b>, the signer reveals the value after <b>{{ DEMO }}</b> hashes.</template>
-        <template v-else-if="t.k === 'd3'">Anyone can hash it <b>{{ 15 - DEMO }}</b> more times and reach the public end of the chain. Nobody can go back up toward the secret.</template>
+        <template v-if="t.k === 'd1'"><Txt k="winternitz.digit.d1" :v="{ digit: X(DEMO), n: DEMO }" /></template>
+        <template v-else-if="t.k === 'd2'"><Txt k="winternitz.digit.d2" :v="{ digit: X(DEMO), n: DEMO }" /></template>
+        <template v-else-if="t.k === 'd3'"><Txt k="winternitz.digit.d3" :v="{ n: 15 - DEMO }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The digit is the number of hashes. From the revealed value anyone can reach the end of the chain, and nobody can go back up.</p>
+      <p v-else class="narr"><Txt k="winternitz.digit.summary" /></p>
     </template>
 
     <template #sk>
-      <div :ref="setBox('sk')" class="lamwrap scroll" tabindex="0" role="region" aria-label="Private key, one chain per digit">
+      <div :ref="setBox('sk')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.sk.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:70px">chain</th><th>secret</th></tr></thead>
+          <thead><tr><th style="width:70px">{{ txt('winternitz.table.chain') }}</th><th>{{ txt('winternitz.table.secret') }}</th></tr></thead>
           <tbody><tr v-for="i in 32" :key="i"><td class="ix ctr">{{ i - 1 }}</td><td class="sec">{{ upTo('sk', i - 1) ? hex(kp.sk[i - 1]) : ' ' }}</td></tr></tbody>
         </table>
       </div>
@@ -562,13 +564,13 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 
     <template #pk>
       <Talk v-if="a.pk !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'p1'">The secret of chain <b>0</b>, hashed 15 times, gives the end of that chain. The signer does the same for all 32 chains.</template>
-        <template v-else-if="t.k === 'prest'">Now the rest of the chains.</template>
+        <template v-if="t.k === 'p1'"><Txt k="winternitz.pk.p1" /></template>
+        <template v-else-if="t.k === 'prest'"><Txt k="winternitz.pk.prest" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <div :ref="setBox('pk')" class="lamwrap scroll" tabindex="0" role="region" aria-label="Public key, the end of every chain">
+      <div :ref="setBox('pk')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.pk.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:70px">chain</th><th>end of the chain (secret hashed 15 times)</th></tr></thead>
+          <thead><tr><th style="width:70px">{{ txt('winternitz.table.chain') }}</th><th>{{ txt('winternitz.table.endOfChainHashed') }}</th></tr></thead>
           <tbody>
             <tr v-for="i in 32" :key="i">
               <td class="ix ctr">{{ i - 1 }}</td>
@@ -580,28 +582,28 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
     </template>
 
     <template #sign>
-      <p class="hexline">digest = {{ hex(digest(props.msg)) }}</p>
-      <div class="diggrid half" role="img" :aria-label="'Digest digits: ' + digits.slice(0, 32).map(X).join('')">
+      <p class="hexline">{{ txt('common.digestIs', { value: hex(digest(props.msg)) }) }}</p>
+      <div class="diggrid half" role="img" :aria-label="txt('winternitz.sign.digitsLabel', { digits: digits.slice(0, 32).map(X).join('') })">
         <i v-for="(d, i) in digits.slice(0, 32)" :key="i" :class="{ cur: (a.cur === i && a.st >= 2) || (a.cur === null && a.done > SLOW + 1 && a.done - 1 === i), circ: a.st === 2 && a.cur === i }">{{ X(d) }}</i>
       </div>
       <Talk v-if="a.done !== null" :wait="t.wait" :button="!t.quiz" @go="talk.go()">
-        <template v-if="t.k === 'intro'">The digest of the message, as 32 hex digits. To sign it, the signer needs the private key.</template>
-        <template v-else-if="t.k === 'take'">The signer takes the private key.</template>
-        <template v-else-if="t.k === 'row'">Digit <b>{{ a.cur }}</b> is <b :class="{ circ: a.st === 1 }">{{ X(digits[a.cur]) }}</b><template v-if="a.st >= 4">, so the signer hashes that chain's secret <b :class="{ circ: a.st === 5 }">{{ digits[a.cur] }}</b> times and reveals the result</template>.</template>
-        <template v-else-if="t.k === 'rule'">Every digit says how many times its chain's secret is hashed. The signer does the same for all 32 digits.</template>
-        <template v-else-if="t.k === 'quiz'">Digit <b>{{ a.cur }}</b> of the digest is <b :data-at="'.diggrid > :nth-child(' + (a.cur + 1) + ')'">{{ X(digits[a.cur]) }}</b>. Click how many times its secret is hashed.</template>
-        <template v-else-if="t.k === 'wrong'"><span class="no">Not that one.</span> Digit <b>{{ a.cur }}</b> is <b>{{ X(digits[a.cur]) }}</b><template v-if="digits[a.cur] > 9"> (<b>{{ digits[a.cur] }}</b>)</template>, but this secret was hashed <b>{{ a.bad }}</b> times. Try again.</template>
-        <template v-else-if="t.k === 'right'">Right. Digit <b>{{ a.cur }}</b> is <b>{{ X(digits[a.cur]) }}</b>, so the secret is hashed <b :data-at="'table.lam tbody tr:nth-child(' + (a.cur + 1) + ') td:nth-child(4)'">{{ digits[a.cur] }}</b> times. The other 29 digits work the same way.</template>
-        <template v-else-if="t.k === 'rest'">Now the rest of the digits.</template>
+        <template v-if="t.k === 'intro'"><Txt k="winternitz.sign.intro" /></template>
+        <template v-else-if="t.k === 'take'"><Txt k="winternitz.sign.take" /></template>
+        <template v-else-if="t.k === 'row'"><Txt :k="a.st >= 4 ? 'winternitz.sign.rowTimes' : 'winternitz.sign.row'" :v="{ i: a.cur, digit: X(digits[a.cur]), n: digits[a.cur] }" :tags="{ point: { is: 'b', class: { circ: a.st === 1 } }, times: { is: 'b', class: { circ: a.st === 5 } } }" /></template>
+        <template v-else-if="t.k === 'rule'"><Txt k="winternitz.sign.rule" /></template>
+        <template v-else-if="t.k === 'quiz'"><Txt k="winternitz.sign.quiz" :v="{ i: a.cur, digit: X(digits[a.cur]) }" :tags="{ point: { is: 'b', 'data-at': '.diggrid > :nth-child(' + (a.cur + 1) + ')' } }" /></template>
+        <template v-else-if="t.k === 'wrong'"><Txt :k="digits[a.cur] > 9 ? 'winternitz.sign.wrongLetter' : 'winternitz.sign.wrong'" :v="{ i: a.cur, digit: X(digits[a.cur]), n: digits[a.cur], tried: a.bad }" /></template>
+        <template v-else-if="t.k === 'right'"><Txt k="winternitz.sign.right" :v="{ i: a.cur, digit: X(digits[a.cur]), n: digits[a.cur] }" :tags="{ point: { is: 'b', 'data-at': 'table.lam tbody tr:nth-child(' + (a.cur + 1) + ') td:nth-child(4)' } }" /></template>
+        <template v-else-if="t.k === 'rest'"><Txt k="winternitz.sign.rest" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">One value revealed for each digit. These 32 values are the signature.</p>
-      <div v-if="(t.quiz || a.bad !== null) && a.done !== null && a.cur !== null" class="pickrow" role="group" aria-label="Number of hashes">
+      <p v-else class="narr"><Txt k="winternitz.sign.summary" /></p>
+      <div v-if="(t.quiz || a.bad !== null) && a.done !== null && a.cur !== null" class="pickrow" role="group" :aria-label="txt('winternitz.sign.groupLabel')">
         <button v-for="d in 16" :key="d" type="button" class="btn px sm on" :class="{ warn: a.tried?.includes(d - 1) }" :disabled="a.bad !== null || a.tried?.includes(d - 1)" :style="{ animationDelay: (d - 1) * 45 + 'ms' }" @click="a.guess = d - 1; talk.answer(true)">{{ d - 1 }}</button>
       </div>
-      <div :ref="setBox('sign')" class="lamwrap scroll" tabindex="0" role="region" aria-label="Signature, one row per digest digit">
+      <div :ref="setBox('sign')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.sign.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:60px">chain</th><th style="width:60px">digit</th><th>secret</th><th>signature</th></tr></thead>
+          <thead><tr><th style="width:60px">{{ txt('winternitz.table.chain') }}</th><th style="width:60px">{{ txt('winternitz.table.digit') }}</th><th>{{ txt('winternitz.table.secret') }}</th><th>{{ txt('winternitz.table.signature') }}</th></tr></thead>
           <tbody>
             <tr v-for="i in 32" :key="i" :class="{ cur: a.cur === i - 1 && a.st >= 3 && a.lit }">
               <td class="ix ctr">{{ i - 1 }}</td>
@@ -620,16 +622,16 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 
     <template #sum>
       <Talk v-if="a.sum !== null" :wait="t.wait" @go="talk.go()">
-        <template v-if="t.k === 'c1'">Anyone can hash a signature value once more. That gives the value for the next digit up, so the signature would also fit a different digest.</template>
-        <template v-else-if="t.k === 'cadd'">For every digit, the signer takes <b class="nb">15 − digit</b> and adds it to a running total.</template>
-        <template v-else-if="t.k === 'crest'">The same for the other 30 digits.</template>
-        <template v-else-if="t.k === 'c2'">So the signer adds up <b class="nb">15 − digit</b> over all 32 digits. Here the sum is <b>{{ csum }}</b>, which is <b>{{ digits.slice(32).map(X).join('') }}</b> in hex. If any digit goes up, this sum goes down.</template>
+        <template v-if="t.k === 'c1'"><Txt k="winternitz.sum.c1" /></template>
+        <template v-else-if="t.k === 'cadd'"><Txt k="winternitz.sum.cadd" /></template>
+        <template v-else-if="t.k === 'crest'"><Txt k="winternitz.sum.crest" /></template>
+        <template v-else-if="t.k === 'c2'"><Txt k="winternitz.sum.c2" :v="{ sum: csum, hex: digits.slice(32).map(X).join('') }" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <p v-else class="narr">The checksum <b>{{ csum }}</b> = <b>{{ digits.slice(32).map(X).join('') }}</b> is signed by three more chains, so no digit can be raised without another one having to go down.</p>
-      <div :ref="setBox('sum')" class="lamwrap scroll" tabindex="0" role="region" aria-label="The three checksum chains">
+      <p v-else class="narr"><Txt k="winternitz.sum.summary" :v="{ sum: csum, hex: digits.slice(32).map(X).join('') }" /></p>
+      <div :ref="setBox('sum')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.sum.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:60px">chain</th><th style="width:60px">digit</th><th>end of the chain (public)</th><th>signature</th></tr></thead>
+          <thead><tr><th style="width:60px">{{ txt('winternitz.table.chain') }}</th><th style="width:60px">{{ txt('winternitz.table.digit') }}</th><th>{{ txt('winternitz.table.endOfChainPublic') }}</th><th>{{ txt('winternitz.table.signature') }}</th></tr></thead>
           <tbody>
             <tr v-for="i in 3" :key="i">
               <td class="ix ctr">{{ 31 + i }}</td>
@@ -644,25 +646,25 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
 
     <template #verify>
       <Talk v-if="a.vdone !== null" :wait="t.wait" :button="!t.quiz" @go="talk.go()">
-        <template v-if="t.k === 'intro'">The verifier receives <span :class="{ circ: a.vfl === 3 }">the message</span> and <span :class="{ circ: a.vfl === 4 }">its signature</span>, which is 35 values, one per chain.</template>
-        <template v-else-if="t.k === 'copy0'">The verifier <span :class="{ circ: a.vfl === 1 }">computes the digest of the message.</span></template>
-        <template v-else-if="t.k === 'copy1'">The verifier takes <span :class="{ circ: a.vfl === 2 }">the signature</span>.</template>
-        <template v-else-if="t.k === 'hash'">Digit <b>{{ a.vcur }}</b> is <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(2)'">{{ X(digits[a.vcur]) }}</b>, so <b>{{ digits[a.vcur] }}</b> hashes are already done. The verifier does the other <b>{{ 15 - digits[a.vcur] }}</b>.</template>
-        <template v-else-if="t.k === 'look'">That must be the end of chain <b>{{ a.vcur }}</b> in the public key.</template>
-        <template v-else-if="t.k === 'match'">The two values are the same, so digit <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)'">{{ a.vcur }}</b> checks out.</template>
-        <template v-else-if="t.k === 'rule'">Every signature value is hashed <b class="nb">15 − digit</b> more times and compared with the end of its chain. The verifier does the same for all 35 chains.</template>
-        <template v-else-if="t.k === 'quiz'">Digit <b>{{ a.vcur }}</b> is <b>{{ X(digits[a.vcur]) }}</b><template v-if="digits[a.vcur] > 9">, which is <b>{{ digits[a.vcur] }}</b></template>. Click how many more hashes finish its chain.</template>
-        <template v-else-if="t.k === 'wrong'"><span class="no">Not that one.</span> After <b>{{ a.vbad }}</b> more hashes the result is not the end of chain <b>{{ a.vcur }}</b> in the public key. Try again.</template>
-        <template v-else-if="t.k === 'right'">Right, <b>{{ 15 - digits[a.vcur] }}</b> more hashes, and the result equals the end of chain <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)'">{{ a.vcur }}</b>. The other chains work the same way.</template>
-        <template v-else-if="t.k === 'rest'">Now the rest of the chains, including the three checksum chains.</template>
+        <template v-if="t.k === 'intro'"><Txt k="winternitz.verify.intro" :tags="{ message: { class: { circ: a.vfl === 3 } }, signature: { class: { circ: a.vfl === 4 } } }" /></template>
+        <template v-else-if="t.k === 'copy0'"><Txt k="winternitz.verify.copy0" :tags="{ computes: { class: { circ: a.vfl === 1 } } }" /></template>
+        <template v-else-if="t.k === 'copy1'"><Txt k="winternitz.verify.copy1" :tags="{ signature: { class: { circ: a.vfl === 2 } } }" /></template>
+        <template v-else-if="t.k === 'hash'"><Txt k="winternitz.verify.hash" :v="{ i: a.vcur, digit: X(digits[a.vcur]), n: digits[a.vcur], left: 15 - digits[a.vcur] }" :tags="{ point: { is: 'b', 'data-at': 'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(2)' } }" /></template>
+        <template v-else-if="t.k === 'look'"><Txt k="winternitz.verify.look" :v="{ i: a.vcur }" /></template>
+        <template v-else-if="t.k === 'match'"><Txt k="winternitz.verify.match" :v="{ i: a.vcur }" :tags="{ point: { is: 'b', 'data-at': 'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)' } }" /></template>
+        <template v-else-if="t.k === 'rule'"><Txt k="winternitz.verify.rule" /></template>
+        <template v-else-if="t.k === 'quiz'"><Txt :k="digits[a.vcur] > 9 ? 'winternitz.verify.quizLetter' : 'winternitz.verify.quiz'" :v="{ i: a.vcur, digit: X(digits[a.vcur]), n: digits[a.vcur] }" /></template>
+        <template v-else-if="t.k === 'wrong'"><Txt k="winternitz.verify.wrong" :v="{ tried: a.vbad, i: a.vcur }" /></template>
+        <template v-else-if="t.k === 'right'"><Txt k="winternitz.verify.right" :v="{ left: 15 - digits[a.vcur], i: a.vcur }" :tags="{ point: { is: 'b', 'data-at': 'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)' } }" /></template>
+        <template v-else-if="t.k === 'rest'"><Txt k="winternitz.verify.rest" /></template>
         <template v-else>&nbsp;</template>
       </Talk>
-      <div v-if="(t.quiz || a.vbad !== null) && a.vdone !== null && a.vcur !== null" class="pickrow" role="group" aria-label="Number of hashes">
+      <div v-if="(t.quiz || a.vbad !== null) && a.vdone !== null && a.vcur !== null" class="pickrow" role="group" :aria-label="txt('winternitz.verify.groupLabel')">
         <button v-for="d in 16" :key="d" type="button" class="btn px sm on" :class="{ warn: a.tried?.includes(d - 1) }" :disabled="a.vbad !== null || a.tried?.includes(d - 1)" :style="{ animationDelay: (d - 1) * 45 + 'ms' }" @click="a.guess = d - 1; talk.answer(true)">{{ d - 1 }}</button>
       </div>
-      <div :ref="setBox('verify')" class="lamwrap scroll" tabindex="0" role="region" aria-label="Verification, one row per chain">
+      <div :ref="setBox('verify')" class="lamwrap scroll" tabindex="0" role="region" :aria-label="txt('winternitz.verify.tableLabel')">
         <table class="lam fixed">
-          <thead><tr><th style="width:60px">chain</th><th style="width:60px">digit</th><th>signature</th><th>hashed to the end</th><th>public key</th></tr></thead>
+          <thead><tr><th style="width:60px">{{ txt('winternitz.table.chain') }}</th><th style="width:60px">{{ txt('winternitz.table.digit') }}</th><th>{{ txt('winternitz.table.signature') }}</th><th>{{ txt('winternitz.table.hashedToTheEnd') }}</th><th>{{ txt('winternitz.table.publicKey') }}</th></tr></thead>
           <tbody>
             <tr v-for="i in 35" :key="i" :class="{ cur: a.vcur === i - 1 }">
               <td class="ix ctr">{{ i - 1 }}</td>
@@ -679,15 +681,15 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
         </table>
       </div>
       <div v-if="a.vdone === null" class="verdict px" :class="{ bad: !v }" role="status">
-        <b>{{ v ? 'VALID' : 'INVALID' }}</b>
-        <span>All 35 chains end on the public key.</span>
+        <b>{{ txt(v ? 'common.valid' : 'common.invalid') }}</b>
+        <span><Txt k="winternitz.verify.verdict" /></span>
       </div>
     </template>
 
     <template #after="{ shown, ready }">
       <div v-if="phase === 'one' && shown >= 2 && ready" v-write class="gotcha">
-        <p>That was one chain signing one digit. A message digest has 32 hex digits, so a real key has one chain for each of them.</p>
-        <button type="button" class="btn px on" @click="goto('full')">Gotcha</button>
+        <p>{{ txt('winternitz.after') }}</p>
+        <button type="button" class="btn px on" @click="goto('full')">{{ txt('common.gotcha') }}</button>
       </div>
     </template>
   </StepPage>
