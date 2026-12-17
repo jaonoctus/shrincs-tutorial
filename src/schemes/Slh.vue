@@ -3,11 +3,13 @@ import { computed, reactive, ref, inject, nextTick, watch, onMounted } from 'vue
 import { slh } from '../crypto/schemes.js'
 import { hex } from '../crypto/hash.js'
 import { useSeed } from '../use.js'
-import { sleep, carry, useTalk } from '../steps.js'
+import { sleep, carry, useTalk, useCalc } from '../steps.js'
 import StepPage from '../components/StepPage.vue'
 import Talk from '../components/Talk.vue'
+import Call from '../components/Call.vue'
 import Tree from '../components/Tree.vue'
 import HyperMap from '../components/HyperMap.vue'
+import HyperPath from '../components/HyperPath.vue'
 import SegBar from '../components/SegBar.vue'
 
 const props = defineProps({ msg: String, part: String })
@@ -18,14 +20,17 @@ const sig = computed(() => slh.sign(kp.value.sk, kp.value.pk, props.msg))
 const v = computed(() => slh.verify(kp.value.pk, props.msg, sig.value))
 // Every tree of the hypertree: all[0] = [the top tree], all[1] = 4 trees, all[2] = 16 trees. Each is its Merkle levels.
 const all = computed(() => [0, 1, 2].map(k => Array.from({ length: 4 ** k }, (_, T) => slh.tree(seed.value, 2 - k, T).lv)))
+const ends = computed(() => slh.tree(seed.value, 2, 0).keys[0].tips) // the 35 chain ends behind the first box of the top tree
 const idx = computed(() => (props.msg ? v.value.idx : 0)) // the forest the message picks, 0 to 63
 // Layer by layer (0 = top), the tree on the way to that forest and the key used in it.
 const path = computed(() => [{ tree: 0, leaf: idx.value >> 4 }, { tree: idx.value >> 4, leaf: (idx.value >> 2) & 3 }, { tree: idx.value >> 2, leaf: idx.value & 3 }])
+const layers = computed(() => path.value.map((p, k) => ({ ...p, lv: all.value[k][p.tree] })))
 const s4 = x => hex(x).slice(0, 4) + '…'
 
 // Part one: the two ideas a hypertree is made of. Part two: the hypertree, and signing with it.
 const STEPS = {
   one: [
+    { k: 'ends', title: 'One hash for all the chain ends', action: 'hash' },
     { k: 'keys', title: 'A tree whose leaves are one-time public keys', action: 'show' },
     { k: 'link', title: 'A key can sign the root of another tree', action: 'link' },
   ],
@@ -40,17 +45,25 @@ const phase = ref('one')
 const steps = computed(() => STEPS[phase.value])
 const page = ref(null)
 // null = finished. Each counts how far its step has got.
-const a = reactive({ k: null, link: null, grow: null, f: null, s: null, v: null })
-const KEY = { keys: 'k', link: 'link', grow: 'grow', forests: 'f', sign: 's', verify: 'v' }
+const a = reactive({ e: null, k: null, link: null, grow: null, f: null, s: null, v: null })
+const KEY = { ends: 'e', keys: 'k', link: 'link', grow: 'grow', forests: 'f', sign: 's', verify: 'v' }
 const talk = useTalk(), t = talk.t
+const calc = useCalc(), c = calc.c
 const at = (k, n) => a[k] === null || a[k] >= n
 const body = k => document.querySelector(`#hypertree .pipe li:nth-child(${steps.value.findIndex(s => s.k === k) + 1}) .stepbody`)
 
-function prime(k) { a[KEY[k]] = 0 }
+function prime(k) { a[KEY[k]] = 0; if (k === 'ends') delete c.tmp.ends }
 async function play(k, live) {
   const ask = m => talk.ask(m, live)
   await sleep(500); if (!live()) return
-  if (k === 'keys') {
+  if (k === 'ends') {
+    if (!await ask('e1')) return
+    const cells = body('ends')?.querySelectorAll('.ends span') ?? [], e = ends.value
+    if (!await calc.run({ id: 'ends', fn: 'H', hold: ['end 0', 'end 1', '…', 'end 34'], from: [cells[0], cells[1], cells[17], cells[34]], text: [s4(e[0]), s4(e[1]), '…', s4(e[34])], target: hex(all.value[0][0][0][0]), live })) return
+    a.e = 1
+    if (!await ask('e2')) return
+    a.e = null
+  } else if (k === 'keys') {
     if (!await ask('k1')) return
     a.k = 1
     if (!await ask('k2')) return
@@ -107,7 +120,7 @@ async function play(k, live) {
   }
   talk.say(null)
 }
-function clear() { talk.stop(); for (const k in a) a[k] = null }
+function clear() { talk.stop(); calc.clear(); for (const k in a) a[k] = null }
 async function gotcha() {
   clear(); page.value.reset()
   phase.value = 'all'
@@ -142,10 +155,8 @@ const signForest = j => (!at('s', 1) ? '' : j === idx.value ? 'on' : 'dim')
 // Verifying: the verifier only ever sees the trees on the path, and in them only the nodes it computes or is given.
 const onPath = (k, l, i) => (path.value[k].leaf >> l) === i
 const isSib = (k, l, i) => l < 2 && ((path.value[k].leaf >> l) ^ 1) === i
-const verText = (k, T) => (l, i) => (T === path.value[k].tree && at('v', need(k)) && (onPath(k, l, i) || isSib(k, l, i)) ? '' : null)
-const verCls = (k, T) => (l, i) => (T !== path.value[k].tree || !at('v', need(k)) ? '' : onPath(k, l, i) ? 'rev' : isSib(k, l, i) ? 'sib' : '')
-const verTick = (k, j) => ((k < 2 ? j === path.value[k + 1].tree : j === idx.value) && at('v', need(k)) ? 'on' : 'faint')
-const verForest = j => (j === idx.value && at('v', 1) ? 'on' : 'faint')
+const verText = (k, T) => (l, i, x) => (T === path.value[k].tree && at('v', need(k)) && (onPath(k, l, i) || isSib(k, l, i)) ? hex(x).slice(0, 4) : null)
+const verCls = (k, T) => (l, i) => (T !== path.value[k].tree || !at('v', need(k)) ? '' : onPath(k, l, i) ? (k === 0 && l === 2 && at('v', 5) ? 'rev' : 'calc') : isSib(k, l, i) ? 'sib' : '')
 // what the verifier has worked out so far
 const reached = computed(() => {
   if (!at('v', 1)) return ['', ' ']
@@ -157,8 +168,19 @@ const reached = computed(() => {
 
 <template>
   <StepPage ref="page" id="hypertree" :last="phase === 'all'" n="6" title="Hypertrees and SLH-DSA" hello="The hypertree is from 2015. It became a standard in 2024." :steps="steps" :prime="prime" :play="play" @reset="reset">
+    <template #ends>
+      <div class="ends" role="group" aria-label="The ends of 35 chains"><span v-for="(x, i) in ends" :key="i">{{ s4(x) }}</span></div>
+      <p class="hexline">one-time public key = <Call v-if="c.at === 'ends'" :c="c" /><template v-else>{{ at('e', 1) ? hex(all[0][0][0][0]) : c.tmp.ends ?? '\u00a0' }}</template></p>
+      <Talk v-if="a.e !== null" :wait="t.wait" @go="talk.go()">
+        <template v-if="t.k === 'e1'">These are the ends of the 35 chains of one Winternitz key. Keeping all of them for every key would take a lot of room.</template>
+        <template v-else-if="t.k === 'e2'">One hash now stands for the whole key. A verifier who works out the 35 ends can hash them and get the same value.</template>
+        <template v-else>&nbsp;</template>
+      </Talk>
+      <p v-else class="narr">The hash of its 35 chain ends is the one-time public key, a single value.</p>
+    </template>
+
     <template #keys>
-      <Tree :lv="all[0][0]" :cls="(l, i) => (!at('k', 1) ? '' : l === 0 && i === 1 ? 'rev' : (l === 0 && i === 0) || (l === 1 && i === 1) ? 'sib' : '')" />
+      <Tree :lv="all[0][0]" :cls="(l, i) => (!at('k', 1) ? '' : l === 0 && i === 1 ? 'rev' : (l === 0 && i === 0) || (l === 1 && i === 1) ? 'sib' : '')" :way="at('k', 1) ? { leaf: 1, to: 2 } : null" />
       <Talk v-if="a.k !== null" :wait="t.wait" @go="talk.go()">
         <template v-if="t.k === 'k1'">Each box at the bottom of this tree is a one-time public key. The root stands for all 4 of them, so the root is one public key for 4 one-time keys.</template>
         <template v-else-if="t.k === 'k2'">A signature made with key <b>1</b> comes with that key's proof of inclusion. Whoever knows the root can check both.</template>
@@ -207,7 +229,8 @@ const reached = computed(() => {
     </template>
 
     <template #sign>
-      <HyperMap :all="all" :cls="signCls" :dim="signDim" :tick="signTick" :forest="signForest" />
+      <HyperMap v-if="a.s !== null && a.s < 2" :all="all" :cls="signCls" :dim="signDim" :tick="signTick" :forest="signForest" />
+      <HyperPath v-else :layers="layers" :forest="idx" :shown="k => k === 3 || at('s', need(k))" :cls="k => signCls(k, path[k].tree)" :link="k => at('s', need(k))" :way="k => at('s', need(k))" />
       <Talk v-if="a.s !== null" :wait="t.wait" @go="talk.go()">
         <template v-if="t.k === 's1'">A hash of the message is turned into a number from 0 to 63. For this message it is <b>{{ idx }}</b>, so forest <b>{{ idx }}</b> signs it.</template>
         <template v-else-if="t.k === 's2'">Nothing was counted or remembered to choose that forest. This is why the signer keeps no record of what it has used.</template>
@@ -220,7 +243,7 @@ const reached = computed(() => {
     </template>
 
     <template #verify>
-      <HyperMap :all="all" :text="verText" :cls="verCls" :tick="verTick" :forest="verForest" />
+      <HyperPath :layers="layers" :forest="idx" :shown="k => at('v', k === 3 ? 1 : need(k))" :text="k => verText(k, path[k].tree)" :cls="k => verCls(k, path[k].tree)" :link="k => at('v', need(k))" :way="k => at('v', need(k))" />
       <p class="hexline">{{ reached[0] }}{{ reached[0] ? ' = ' : '' }}{{ reached[1] }}</p>
       <Talk v-if="a.v !== null" :wait="t.wait" @go="talk.go()">
         <template v-if="t.k === 'v1'">The verifier has the message, the signature and the public key. It computes the same number, <b>{{ idx }}</b>, so it knows which forest and which keys were used.</template>
@@ -240,7 +263,7 @@ const reached = computed(() => {
     </template>
 
     <template #after="{ shown, ready }">
-      <div v-if="phase === 'one' && shown >= 2 && ready" v-write class="gotcha">
+      <div v-if="phase === 'one' && shown >= 3 && ready" v-write class="gotcha">
         <p>That was two trees. Stacked in layers, the same idea reaches a very large number of keys.</p>
         <button type="button" class="btn px on" @click="goto('slh-dsa')">Gotcha</button>
       </div>

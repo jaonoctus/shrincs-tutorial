@@ -3,7 +3,7 @@ import { computed, reactive, ref, inject, nextTick, watch, onMounted } from 'vue
 import { wots, withChecksum, digest, chain } from '../crypto/schemes.js'
 import { hex, eq } from '../crypto/hash.js'
 import { useSeed } from '../use.js'
-import { sleep, calm, read, barText, POINT, circumscribe, indicate, across, carry, lift, liftCells, liftRow, dropGhost, settle, fillRows, useTalk, useCalc, rndHex } from '../steps.js'
+import { sleep, calm, read, barText, POINT, circumscribe, indicate, across, sweep, carry, lift, liftCells, liftRow, dropGhost, settle, fillRows, useTalk, useCalc, rndHex } from '../steps.js'
 import { nav } from '../nav.js'
 import StepPage from '../components/StepPage.vue'
 import { useAsides } from '../guide.js'
@@ -60,7 +60,7 @@ function prime(k) {
   else if (k === 'pk') { a.pk = 0; a.hops = 0; a.hopRow = null }
   else if (k === 'sign') { a.done = 0; a.copied = false; a.cur = null; a.st = 9; a.lit = true; a.sRow = null; a.sHops = 0 }
   else if (k === 'sum') a.sum = 0
-  else if (k === 'verify') { a.vRow = null; a.vHops = 0; a.vdone = 0; a.vd = a.vs = false; a.vp = 0; a.vcur = a.vhl = null; a.ok = false }
+  else if (k === 'verify') { a.vRow = null; a.vHops = 0; a.vdone = 0; a.vd = false; a.vs = 0; a.vp = 0; a.vcur = a.vhl = null; a.ok = false }
 }
 async function play(k, live) {
   const ask = m => talk.ask(m, live)
@@ -228,10 +228,11 @@ async function play(k, live) {
   } else if (k === 'sum') {
     await sleep(500); if (!live()) return
     if (!await ask('c1')) return
-    // The sum is worked out beside the signature table, in labels that float over it. Next to a row's digit a label
-    // takes the digit, turns it into 15 minus it, and gives the result; the result then flies to a second label at
-    // the table's corner that keeps the total. The first two digits go slowly, each waiting for a "Gotcha"; the other
-    // 30 run through quickly, the table scrolling along.
+    // The sum is worked out beside the signature table, in labels that float over it. Nothing in them is swapped for something
+    // else: a label is made of pieces that open and close, so the others slide to make room, and a value that goes somewhere
+    // travels there. The digit leaves its cell, turns into its number, gets "15 −" in front and "= result" behind; the result
+    // flies over to the total and is counted into it. The first two digits go slowly, each waiting for a "Gotcha"; the
+    // other 30 run through quickly, the table scrolling along.
     talk.say('cadd')
     await read(); if (!live()) return
     const b = box.sign, chips = []
@@ -242,9 +243,29 @@ async function play(k, live) {
       const showTable = async () => { if (!b) return; const r = b.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 20) { scrollBy({ top: r.top - 90, behavior: 'smooth' }); await sleep(750) } }
       if (b) { b.scrollTop = 0; b.scrollLeft = 0 }
       await showTable(); if (!live()) return
+      if (!await sweep(b, live)) return // if the table has not been shown across yet, it is now, and not in the middle of the sum
       // the label beside a row's digit, and the total right next to it, on the same row: both move down the table together
-      const row = chip('wide'), tot = chip('total wide'); tot.textContent = 'total = 0'
-      row.style.width = '13ch'; tot.style.width = '17ch' // fixed widths, for the longest thing each has to say: nothing shifts as the text changes
+      const row = chip('wide'), tot = chip('total wide')
+      row.style.width = 'calc(12ch + 44px)'; tot.style.width = 'calc(16ch + 40px)' // fixed widths, for the longest thing each has to say: the labels themselves never change size
+      const piece = (label, text) => { const e = document.createElement('span'); e.className = 'pc'; e.textContent = text; label.appendChild(e); return e }
+      const open = (e, text) => { if (text !== undefined) e.textContent = text; e.style.width = e.scrollWidth + 'px'; e.classList.add('in') }
+      const shut = (...es) => es.forEach(e => { e.style.width = '0px'; e.classList.remove('in') })
+      const hexa = piece(row, ''), eq1 = piece(row, ' = '), pre = piece(row, '15 − '), num = piece(row, ''), eq2 = piece(row, ' = '), res = piece(row, '')
+      piece(tot, 'total = ').classList.add('in'); tot.firstChild.style.width = 'auto'
+      const sum = piece(tot, '0'), plus = piece(tot, ' + '), add = piece(tot, '')
+      sum.classList.add('in'); sum.style.width = 'auto'
+      // a value travels from where it stands (a rectangle) into a piece that has been opened for it and is still blank
+      const travel = async (text, src, to) => {
+        const f = chip('trip up'), from = src.getBoundingClientRect(); f.textContent = text
+        f.style.transition = 'none' // put in its starting place and colour at once, and only then set off
+        f.style.color = getComputedStyle(src).color // plain text: it takes on the colour of the text it is going to on the way
+        put(f, from.left + (from.width - f.offsetWidth) / 2, from.top + (from.height - f.offsetHeight) / 2)
+        void f.offsetWidth; f.style.transition = ''
+        const q = to.getBoundingClientRect(); f.style.color = getComputedStyle(to.parentElement).color; put(f, q.left + (q.width - f.offsetWidth) / 2, q.top + (q.height - f.offsetHeight) / 2)
+        await sleep(700)
+        to.classList.remove('blank'); f.remove()
+        return live()
+      }
       const beside = i => {
         const c = rowsOf('sign')[i]?.children[1]?.getBoundingClientRect(); if (!c) return
         const vw = document.documentElement.clientWidth
@@ -255,46 +276,69 @@ async function play(k, live) {
         if (r.right + 10 + tot.offsetWidth > vw - 8) put(tot, Math.max(6, Math.min(r.left, vw - tot.offsetWidth - 8)), r.bottom + 6)
         else put(tot, r.right + 10, r.top)
       }
-      const says = (i, text) => { row.textContent = text; beside(i) }
       let total = 0
+      const count = async r => { // the total runs up to its new value while what was added closes
+        const ms = Math.max(45, Math.min(110, 700 / Math.max(1, r)))
+        shut(plus, add)
+        for (let k = 0; k < r; k++) { sum.textContent = ++total; await sleep(ms); if (!live()) return false }
+        return true
+      }
       for (let i = 0; i < 2; i++) {
-        const d = digits.value[i], r = 15 - d
+        const d = digits.value[i], r = 15 - d, cell = () => rowsOf('sign')[i]?.children[1]
         await showTable(); if (!live()) return
-        // slowly, one thing at a time: the row's digit as a number (a letter first as it is written), the formula as
-        // words, the number put into it, then the result
-        says(i, 'digit = ' + X(d)); row.classList.add('up'); tot.classList.add('up')
-        circumscribe(rowsOf('sign')[i]?.children[1])
-        await sleep(1800); if (!live()) return
-        if (d > 9) { says(i, 'digit = ' + d); await sleep(2000); if (!live()) return }
-        says(i, '15 − digit')
-        await sleep(2000); if (!live()) return
-        says(i, '15 − ' + d)
-        await sleep(2000); if (!live()) return
-        says(i, '15 − ' + d + ' = ' + r)
-        await sleep(2200); if (!live()) return
-        // the result goes over to the total
-        const fly = chip('up'); fly.textContent = r
-        const from = row.getBoundingClientRect(); put(fly, from.right - 26, from.top)
-        void fly.offsetWidth
-        const to = tot.getBoundingClientRect(); put(fly, to.right - 30, to.top)
+        if (!await across(cell(), live)) return // a table that is still being shown across (on a phone) is waited for
+        shut(hexa, eq1, pre, num, eq2, res); beside(i)
+        await sleep(600); if (!live()) return
+        circumscribe(cell())
+        await sleep(POINT); if (!live()) return
+        row.classList.add('up'); tot.classList.add('up')
+        // the digit, as it is written in the table, goes into the label
+        const first = d > 9 ? hexa : num
+        first.classList.add('blank'); open(first, X(d))
+        await sleep(400); if (!live()) return
+        const at = cell()
+        if (at) { if (!await travel(X(d), at, first)) return } else first.classList.remove('blank')
         await sleep(700); if (!live()) return
-        fly.remove()
-        if (i) { tot.textContent = 'total = ' + total + ' + ' + r; await sleep(2200); if (!live()) return }
-        total += r
-        tot.textContent = 'total = ' + total
-        await sleep(900); if (!live()) return
+        if (d > 9) { // a letter: its number opens beside it, and then only the number stays
+          open(eq1); open(num, d)
+          await sleep(1900); if (!live()) return
+          shut(hexa, eq1)
+          await sleep(900); if (!live()) return
+        }
+        open(pre) // the number slides over to make room
+        await sleep(1700); if (!live()) return
+        open(eq2); open(res, r)
+        await sleep(1700); if (!live()) return
+        // the result goes over to the total, where room opens for it, and is counted in
+        add.classList.add('blank'); open(plus); open(add, r)
+        await sleep(450); if (!live()) return
+        if (!await travel(r, res, add)) return
+        await sleep(1100); if (!live()) return
+        if (!await count(r)) return
+        await sleep(500); if (!live()) return
         if (!await ask('cadd')) return
+        row.classList.remove('up')
+        await sleep(250); if (!live()) return
       }
       talk.say('crest')
       await read(); if (!live()) return
       await showTable(); if (!live()) return
+      // the formula stays as it is and goes down the rows; only the digit and its result change
+      shut(hexa, eq1); open(pre); open(num, ' 0'); open(eq2); open(res, ' 0')
       for (let i = 2; i < 32; i++) {
-        const d = digits.value[i], r = 15 - d, tr = rowsOf('sign')[i]
+        const d = digits.value[i], r = 15 - d, tr = rowsOf('sign')[i], slow = i < 5
         if (tr && b) b.scrollTop = Math.max(0, tr.offsetTop + tr.offsetHeight - b.clientHeight + (b.querySelector(':scope > .hbar')?.offsetHeight ?? 0))
-        says(i, '15 − ' + d + ' = ' + r)
-        total += r
-        tot.textContent = 'total = ' + total
-        await sleep(i < 5 ? 1300 : 320); if (!live()) return
+        num.textContent = String(d).padStart(2); res.textContent = String(r).padStart(2)
+        beside(i); row.classList.add('up')
+        if (slow) {
+          await sleep(800); if (!live()) return
+          add.classList.add('blank'); open(plus); open(add, r)
+          await sleep(300); if (!live()) return
+          if (!await travel(r, res, add)) return
+          await sleep(350); if (!live()) return
+          if (!await count(r)) return
+        } else { total += r; sum.textContent = total }
+        await sleep(slow ? 250 : 320); if (!live()) return
       }
       row.classList.remove('up')
       await sleep(700); if (!live()) return
@@ -306,21 +350,19 @@ async function play(k, live) {
   } else if (k === 'verify') {
     const left = i => 15 - digits.value[i]
     // The chain of a row is walked to its end, a hash at a time, as it was when signing: the marks under the value start
-    // with the hashes the signer did (the digit), the first hash more is shown as a call, and the rest follow, each
+    // with the hashes the signer did (the digit), the value is copied into the next column, and there the hashes follow, each
     // lighting the next mark. n: how many more hashes (the right number ends on the 15th mark).
     const walk = async (i, n) => {
       const tr = rowsOf('verify')[i], d = digits.value[i], id = 'v' + i
       const link = k => hex(chain(sig.value[i], d, d + k, i)).slice(0, 20)
       a.vRow = i; a.vHops = d
-      if (!n) {
-        if (!await carry([{ from: tr?.children[2], to: tr?.children[3], text: sh(sig.value[i]) }], live)) return false
-        c.tmp[id] = sh(sig.value[i])
-        return live()
-      }
-      if (!await calc.run({ id, fn: 'H', hold: 'signature', from: tr?.children[2], text: sh(sig.value[i], 16), target: link(1), tail: '…', live })) return false
-      a.vHops = d + 1
-      await sleep(400); if (!live()) return false
-      for (let k = 2; k <= n; k++) {
+      // the table goes to the signature column, the value is carried into the column on its right, and the table follows it there
+      if (!await carry([{ from: tr?.children[2], to: tr?.children[3], text: sh(sig.value[i]) }], live)) return false
+      c.tmp[id] = sh(sig.value[i])
+      if (!n) return live()
+      await sleep(700); if (!live()) return false
+      // and there it is hashed on, a hash at a time, each lighting the next mark
+      for (let k = 1; k <= n; k++) {
         for (let f = 0; f < 3; f++) { c.tmp[id] = rndHex(20) + '…'; await sleep(45); if (!live()) return false }
         c.tmp[id] = link(k) + '…'; a.vHops = d + k
         await sleep(170); if (!live()) return false
@@ -360,16 +402,18 @@ async function play(k, live) {
       }
       a.vfl = 4
       await sleep(POINT); a.vfl = 0; if (!live()) return
-      if (box.sign) {
-        box.sign.scrollTop = 0
-        box.sign.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      // first the 32 values in the sign table, then the 3 that sign the checksum, in the table under it
+      for (const b of [box.sign, box.sum]) {
+        if (!b) continue
+        b.scrollTop = 0
+        b.scrollIntoView({ behavior: 'smooth', block: 'center' })
         await sleep(700); if (!live()) return
-        const fb = box.sign.getBoundingClientRect(), cells = [...box.sign.querySelectorAll('td.rev')].filter(e => { const r = e.getBoundingClientRect(); return r.top >= fb.top && r.bottom <= fb.bottom + 1 }) // the ones the table shows
+        const fb = b.getBoundingClientRect(), cells = [...b.querySelectorAll('td.rev')].filter(e => { const r = e.getBoundingClientRect(); return r.top >= fb.top && r.bottom <= fb.bottom + 1 }) // the ones the table shows
         if (cells[0] && !await across(cells[0], live)) return
         indicate(...cells)
         await sleep(1400); if (!live()) return
-        if (!await back()) return
       }
+      if (!await back()) return
     }
     if (!await talk.hold(live)) return
     // Each copy the same way: its sentence is read, what is copied is pointed at in it, and only then does the page go
@@ -389,17 +433,30 @@ async function play(k, live) {
       if (grid && !calm() && !nav.fast) { // the page goes up to the digest, which is pointed at there before its digits leave
         grid.scrollIntoView({ behavior: 'smooth', block: 'center' })
         await sleep(700); if (!live()) return
-        circumscribe(grid.previousElementSibling)
+        circumscribe(grid)
         await sleep(POINT); if (!live()) return
       }
       if (!await liftRow(grid, grid?.children ?? [], box.verify, r => rowsOf('verify')[r]?.children[1], live, () => { a.vd = true }, down)) return }
     if (!await talk.hold(live)) return
     if (!await say('copy1', 2)) return
     // only the signature values go: they rise out of their column and land in the verify table's signature column
-    if (!await liftCells(box.sign, 'td.rev', box.verify, r => rowsOf('verify')[r]?.children[2], live, () => { a.vs = true })) return
+    if (!await liftCells(box.sign, 'td.rev', box.verify, r => rowsOf('verify')[r]?.children[2], live, () => { a.vs = 32 })) return
+    // and the three values that sign the checksum: they are part of the signature too, so they go under the other 32.
+    // The verify table is turned to its last rows for them, and back to its first once they are in.
+    if (calm() || nav.fast || !box.verify) a.vs = 35
+    else {
+      await sleep(500); if (!live()) return
+      box.verify.scrollTo({ top: box.verify.scrollHeight, behavior: 'smooth' })
+      await sleep(700); if (!live()) return
+      if (!await liftCells(box.sum, 'td.rev', box.verify, r => rowsOf('verify')[32 + r]?.children[2], live, () => { a.vs = 35 })) return
+      await sleep(700); if (!live()) return
+      box.verify.scrollTo({ top: 0, behavior: 'smooth' })
+      await sleep(600); if (!live()) return
+    }
     await sleep(700); if (!live()) return
     for (let i = 0; i < SLOW; i++) {
-      a.vcur = i; talk.say('hash')
+      a.vcur = i
+      if (!await talk.say('hash') || !live()) return // the digit is pointed at first: the table is only moved on once that is over
       if (!await finish(i)) return
       if (!await ask('look')) return
       if (!await fetch(i)) return
@@ -564,13 +621,13 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
     <template #sum>
       <Talk v-if="a.sum !== null" :wait="t.wait" @go="talk.go()">
         <template v-if="t.k === 'c1'">Anyone can hash a signature value once more. That gives the value for the next digit up, so the signature would also fit a different digest.</template>
-        <template v-else-if="t.k === 'cadd'">For every digit, the signer takes <b>15 − digit</b> and adds it to a running total.</template>
+        <template v-else-if="t.k === 'cadd'">For every digit, the signer takes <b class="nb">15 − digit</b> and adds it to a running total.</template>
         <template v-else-if="t.k === 'crest'">The same for the other 30 digits.</template>
-        <template v-else-if="t.k === 'c2'">So the signer adds up <b>15 − digit</b> over all 32 digits. Here the sum is <b>{{ csum }}</b>, which is <b>{{ digits.slice(32).map(X).join('') }}</b> in hex. If any digit goes up, this sum goes down.</template>
+        <template v-else-if="t.k === 'c2'">So the signer adds up <b class="nb">15 − digit</b> over all 32 digits. Here the sum is <b>{{ csum }}</b>, which is <b>{{ digits.slice(32).map(X).join('') }}</b> in hex. If any digit goes up, this sum goes down.</template>
         <template v-else>&nbsp;</template>
       </Talk>
       <p v-else class="narr">The checksum <b>{{ csum }}</b> = <b>{{ digits.slice(32).map(X).join('') }}</b> is signed by three more chains, so no digit can be raised without another one having to go down.</p>
-      <div :ref="setBox('sum')" class="lamwrap">
+      <div :ref="setBox('sum')" class="lamwrap scroll" tabindex="0" role="region" aria-label="The three checksum chains">
         <table class="lam fixed">
           <thead><tr><th style="width:60px">chain</th><th style="width:60px">digit</th><th>end of the chain (public)</th><th>signature</th></tr></thead>
           <tbody>
@@ -593,7 +650,7 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
         <template v-else-if="t.k === 'hash'">Digit <b>{{ a.vcur }}</b> is <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(2)'">{{ X(digits[a.vcur]) }}</b>, so <b>{{ digits[a.vcur] }}</b> hashes are already done. The verifier does the other <b>{{ 15 - digits[a.vcur] }}</b>.</template>
         <template v-else-if="t.k === 'look'">That must be the end of chain <b>{{ a.vcur }}</b> in the public key.</template>
         <template v-else-if="t.k === 'match'">The two values are the same, so digit <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)'">{{ a.vcur }}</b> checks out.</template>
-        <template v-else-if="t.k === 'rule'">Every signature value is hashed <b>15 − digit</b> more times and compared with the end of its chain. The verifier does the same for all 35 chains.</template>
+        <template v-else-if="t.k === 'rule'">Every signature value is hashed <b class="nb">15 − digit</b> more times and compared with the end of its chain. The verifier does the same for all 35 chains.</template>
         <template v-else-if="t.k === 'quiz'">Digit <b>{{ a.vcur }}</b> is <b>{{ X(digits[a.vcur]) }}</b><template v-if="digits[a.vcur] > 9">, which is <b>{{ digits[a.vcur] }}</b></template>. Click how many more hashes finish its chain.</template>
         <template v-else-if="t.k === 'wrong'"><span class="no">Not that one.</span> After <b>{{ a.vbad }}</b> more hashes the result is not the end of chain <b>{{ a.vcur }}</b> in the public key. Try again.</template>
         <template v-else-if="t.k === 'right'">Right, <b>{{ 15 - digits[a.vcur] }}</b> more hashes, and the result equals the end of chain <b :data-at="'table.lam tbody tr:nth-child(' + (a.vcur + 1) + ') td:nth-child(n+4)'">{{ a.vcur }}</b>. The other chains work the same way.</template>
@@ -610,7 +667,7 @@ function reset() { clear(); msg.value = '' } // the keys stay; only the message 
             <tr v-for="i in 35" :key="i" :class="{ cur: a.vcur === i - 1 }">
               <td class="ix ctr">{{ i - 1 }}</td>
               <td class="ix bitv ctr">{{ a.vdone === null || a.vd ? X(digits[i - 1]) : ' ' }}</td>
-              <td class="sec hopcell"><span class="hops" aria-hidden="true"><i v-for="h in 15" :key="h" :class="{ on: (a.vdone === null || a.vs) && h <= digits[i - 1] }"></i></span>{{ a.vdone === null || a.vs ? sh(sig[i - 1]) : ' ' }}</td>
+              <td class="sec hopcell"><span class="hops" aria-hidden="true"><i v-for="h in 15" :key="h" :class="{ on: (a.vdone === null || i - 1 < a.vs) && h <= digits[i - 1] }"></i></span>{{ a.vdone === null || i - 1 < a.vs ? sh(sig[i - 1]) : ' ' }}</td>
               <td class="hopcell" :class="a.vbad !== null && a.vcur === i - 1 ? 'bad' : upTo('vdone', i - 1) || (a.vcur === i - 1 && a.ok) ? 'rev' : 'sec'">
                 <span class="hops" aria-hidden="true"><i v-for="h in 15" :key="h" :class="{ on: h <= (upTo('vdone', i - 1) ? 15 : a.vRow === i - 1 ? a.vHops : 0) }"></i></span>
                 <template v-if="c.at === 'v' + (i - 1)">{{ c.fn }}(<span class="calcslot">{{ c.arg }}</span>)</template>

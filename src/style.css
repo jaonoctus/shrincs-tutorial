@@ -1,34 +1,51 @@
-/* Press Start 2P (SIL Open Font License), kept with the site. Used for the word SHRINCS only. It has one weight. */
+/* Press Start 2P (SIL Open Font License), kept with the site. Used for the title and its subtitle. It has one weight. */
+/* Manrope is for the text, JetBrains Mono for hashes, code and the digits of the opening tree (both SIL Open Font License). */
+@font-face { font-family: "Manrope"; src: url("./assets/Manrope.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("./assets/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "Press Start 2P"; src: url("./assets/PressStart2P.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
-  /* layout: one page per scheme, a pixel-bordered card on the page. Colours follow Blockstream's style guide:
-     Space Grey #111316, Blockstream Blue #00C3FF, its light blue #7EE0FF, black and white. Dark is the default. */
+  /* layout: one page per scheme, a pixel-bordered card on the page. The grounds, slates and
+     light theme follow Blockstream's 2026 brand kit. On the dark grounds its blue #0066CD is too faint for highlights (3:1
+     against a card), so there they stay in the earlier Blockstream Blue #00C3FF (8:1), with black frames. Dark is the default. */
   color-scheme: dark;
-  --page: #111316; --surface: #1d2127; --inset: #16191e; --raised: #2b313b; --rule: #3d4552; --code: #000;
-  --text: #fff; --text-2: #b5bdc2; --line: #000;
+  --page: #08141f; --surface: #121e29; --inset: #0b1621; --raised: #263945; --rule: #414e5a; --code: #000;
+  --text: #fff; --text-2: #c5d0dd; --line: #000;
   --shade: #000; --accent: #7ee0ff;
-  --sec: #4a5361; --auth: #1f5f78; --der: #157d73; --pub: #fff; --on-pub: #111316;
-  --v1: #1f5f78; --v2: #3d4552; --dim: #7f8894; --muted: #c3cdd3;
-  --locked: #15181c; --locked-text: #8f99a5; --press: rgba(0, 0, 0, .55); --hint: #c3cdd3;
+  --sec: #414e5a; --auth: #1f5f78; --der: #466d86; --pub: #fff; --on-pub: #121e29;
+  --v1: #1f5f78; --v2: #33404b; --dim: #747b82; --muted: #c5d0dd;
+  --locked: #08141f; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd;
   --primary: #00c3ff; --primary-hover: #7ee0ff; --ok: #00c3ff; --rev: #0090bd;
-  /* the same in both themes: the bright fills, and --dark, the ink of anything written on them */
-  --dark: #111316; --warn: #fff1a8; --bad: #c81e1e;
+  /* the bright fills, and --dark, the ink of anything written on them */
+  --dark: #08141f; --warn: #fff1a8; --bad: #c81e1e;
   --g1: #c9f2ff; --g2: #7ee0ff; --g3: #00c3ff; --g4: #0090bd; /* a ramp of four, for the parts of a size bar */
   --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400;
   --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; /* speech bubble */
-  --display: "Silkscreen", "IBM Plex Mono", monospace;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display: "Silkscreen", "JetBrains Mono", monospace;
+  --body: "Manrope", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
   --px: 4px;
+  --way: #00c3ff;
+  --edge: #4d6278;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --page: #fff; --surface: #fff; --inset: #eef1f4; --raised: #f8fafb; --rule: #b6c0c8; --code: #111316;
-  --text: #0c0c0f; --text-2: #48525c; --line: #111316;
-  --shade: #111316; --accent: #0090bd;
-  --sec: #aab4bd; --auth: #c9f2ff; --der: #9fe8de; --pub: #111316; --on-pub: #fff;
-  --v1: #c9f2ff; --v2: #dde3e8; --dim: #9aa3ab; --muted: #48525c;
-  --locked: #dfe3e6; --locked-text: #5c646b; --press: rgba(17, 19, 22, .28); --hint: #757575;
+  --page: #f5f6fc; --surface: #fff; --inset: #e7ecf5; --raised: #fff; --rule: #d6d8dc; --code: #1e232e;
+  --text: #1e232e; --text-2: #5e606b; --line: #1e232e;
+  --shade: #1e232e; --accent: #0066cd;
+  --sec: #c5d0dd; --auth: #c5d0dd; --der: #77a5b7; --pub: #1e232e; --on-pub: #fff;
+  --v1: #d6dee9; --v2: #e7ecf5; --dim: #747b82; --muted: #5e606b;
+  --locked: #e7ecf5; --locked-text: #5e606b; --press: rgba(17, 19, 22, .28); --hint: #5e606b;
+  --way: #0066cd;
+  --primary: #0066cd;
+  --primary-hover: #466d86;
+  --ok: #0066cd;
+  --rev: #466d86;
+  --dark: #fff;
+  --g1: #c5d0dd;
+  --g2: #698ea9;
+  --g3: #0066cd;
+  --g4: #466d86;
+  --edge: #1e232e;
 }
 /* The green palettes the site had before, kept in case they are wanted again. Nothing switches to them. */
 :root[data-theme="mint"] {
@@ -57,7 +74,7 @@
 html { scroll-behavior: smooth; height: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 html, body, #app { min-height: 100%; }
-body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.55 var(--body); }
+body { margin: 0; background: var(--page); color: var(--text); font: 500 16px/1.55 var(--body); }
 a { color: var(--text); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 p { margin: 0; max-width: 68ch; }
 code, pre { font-family: var(--mono); font-size: .86em; }
@@ -76,9 +93,10 @@ h2 { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 700; }
 
 .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; padding: 40px 20px; }
 .h1sub { display: block; font-size: .36em; font-weight: 400; margin-top: .15em; letter-spacing: .04em; }
-.by { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 0; max-width: none; opacity: .55; color: var(--text); text-decoration: none; font: 400 .9rem var(--display); }
+.by { display: inline-flex; align-items: center; gap: 10px; margin: 10px 0 0; max-width: none; opacity: .55; color: var(--text); text-decoration: none; font: 500 1rem var(--body); }
+.by > span:first-child { text-wrap: balance; text-align: right; }
 .by a:hover, .pby a:hover { opacity: .75; }
-.by img { display: block; height: 22px; width: auto; } .by img.bs { height: 48px; }
+.by img { display: block; height: 22px; width: auto; } .by img.bs { height: 28px; }
 /* two logos side by side are joined by an ampersand */
 
 .msgin { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
@@ -106,7 +124,8 @@ main.wrap { display: flex; flex-direction: column; gap: 30px; padding-top: 34px;
 
 .card { background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 20px; }
 .card-h { display: flex; align-items: center; gap: 12px; }
-.num { font: 700 1.2rem var(--display); background: var(--code); color: var(--primary); min-width: 1.9em; text-align: center; padding: 2px 0; }
+.num { font: 700 1.2rem var(--display); background: var(--code); color: var(--accent); min-width: 1.9em; text-align: center; padding: 2px 0; }
+:root[data-theme="light"] .num { color: #fff; }
 .intro { color: var(--text-2); }
 .steps { display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .btn { --px: 3px; background: var(--raised); color: var(--text); font: 700 .95rem var(--display); padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
@@ -125,7 +144,7 @@ main.wrap { display: flex; flex-direction: column; gap: 30px; padding-top: 34px;
 .btn .k { background: var(--code); color: #fff; padding: 0 6px; font-size: .9em; }
 /* "Press Start", as on an arcade title screen: faint lettering that blinks on and off. Any key or click starts. */
 .hero { cursor: pointer; }
-.press { font: 400 clamp(.9rem, 3.2vw, 1.5rem) "Press Start 2P", var(--display); letter-spacing: .08em; color: var(--text); margin-top: clamp(40px, 9vh, 90px); animation: pressstart 1.6s steps(1) infinite; } /* 0.8s on, 0.8s off, no fade */
+.press { font: 400 clamp(.9rem, 3.2vw, 1.5rem) "Press Start 2P", var(--display); letter-spacing: .08em; color: var(--accent); margin-top: clamp(40px, 9vh, 90px); animation: pressstart 1.6s steps(1) infinite; } /* 0.8s on, 0.8s off, no fade */
 @keyframes pressstart { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .press { animation: none; } }
 .fn { margin: 0; background: var(--code); color: #d9f2e0; padding: 12px 14px; overflow-x: auto; line-height: 1.5; font-size: .8rem; }
@@ -133,7 +152,7 @@ main.wrap { display: flex; flex-direction: column; gap: 30px; padding-top: 34px;
 .actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .note { font-size: .9rem; color: var(--text-2); }
 .pill { --px: 2px; background: var(--ok); color: var(--dark); padding: 2px 10px; font: 400 .8rem var(--display); }
-.pill.warn { background: var(--warn); color: var(--dark); } .pill.bad { background: var(--bad); color: #fff; }
+.pill.warn { background: var(--warn); color: #1e232e; } .pill.bad { background: var(--bad); color: #fff; }
 .check { display: inline-flex; gap: 7px; align-items: center; font-size: .9rem; cursor: pointer; }
 .check input { accent-color: var(--primary); width: 16px; height: 16px; }
 
@@ -149,7 +168,7 @@ main.wrap { display: flex; flex-direction: column; gap: 30px; padding-top: 34px;
 .verdict { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 14px; background: var(--ok); color: var(--dark); }
 .verdict b { font: 700 1.5rem var(--display); }
 .verdict span { font-size: .9rem; font-weight: 500; flex: 1 1 260px; }
-.verdict.bad { background: var(--bad); color: #fff; } .verdict.warnv { background: var(--warn); color: var(--dark); }
+.verdict.bad { background: var(--bad); color: #fff; } .verdict.warnv { background: var(--warn); color: #1e232e; }
 
 .scroll { overflow-x: auto; padding-bottom: 2px; }
 svg.dia { display: block; width: 100%; height: auto; }
@@ -256,8 +275,9 @@ h3.sub { margin-top: 6px; }
 footer { font-size: .72rem; color: var(--text-2); text-align: center; margin-top: auto; padding-top: 30px; opacity: .55; }
 footer p { max-width: none; }
 /* "powered by" and the two logos, on a line of their own at the top of the footer */
-footer .pby { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 10px; color: var(--text); font: 400 .8rem var(--display); }
+footer .pby { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 10px; color: var(--text); font: 500 .88rem var(--body); }
 footer .pby a { display: inline-flex; }
+@media (max-width: 560px) { footer .pby > span:first-child { flex-basis: 100%; text-align: center; } }
 footer p + p { margin-top: 4px; }
 footer b { font-weight: 600; }
 
@@ -337,7 +357,11 @@ table.lam.fixed td { overflow: hidden; }
 /* Trees made of real elements (see Tree.vue). */
 .tree { position: relative; align-self: stretch; min-width: 0; }
 .tree svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tree svg path { fill: none; stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.tree svg path { fill: none; stroke: var(--edge); stroke-width: 2; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+/* the way from a leaf to the root: a bright line over the black ones, one piece after the other from the bottom */
+.tree svg path.way { stroke: var(--way); stroke-width: 4; } .tree.mini svg path.way { stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) { .tree svg path.way { animation: wayin .01s linear calc(var(--l) * 160ms) backwards; } }
+@keyframes wayin { from { opacity: 0; } }
 /* Tree boxes are small versions of the site's pixel boxes: a stepped outline with cut corners and a hard drop shadow. */
 .tn { --o: 2px; --oc: var(--line); position: absolute; transform: translateX(-50%); min-width: 48px; height: 26px; padding: 0 6px; font: 500 .8rem/26px var(--mono); text-align: center; white-space: nowrap;
   background: var(--raised); color: var(--text); border: 0;
@@ -382,12 +406,6 @@ table.lam td.ctr { text-align: center; }
 /* Greens for size bars. */
 .g1 { background: var(--g1); } .g2 { background: var(--g2); } .g3 { background: var(--g3); } .g4 { background: var(--g4); }
 /* The lopsided SHRINCS tree: a spine of hashes with one key under each. */
-.lean { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 22px 10px; align-self: stretch; }
-.lean span { position: relative; font: .78rem/24px var(--mono); text-align: center; border: 1.5px solid var(--line); background: var(--raised); white-space: nowrap; }
-.lean span.rev { background: var(--primary); color: var(--dark); } .lean span.sib { background: var(--auth); border-style: dashed; } .lean span.dim { color: var(--dim); }
-.lean .sp:not(:nth-child(8))::after { content: ''; position: absolute; left: 100%; top: 50%; width: 11.5px; border-top: 1.5px solid var(--line); }
-.lean .sp:not(:nth-child(8))::before { content: ''; position: absolute; left: 50%; top: 100%; height: 23.5px; border-left: 1.5px solid var(--line); }
-.lean small { grid-row: 3; text-align: center; font: .72rem var(--mono); color: var(--text-2); }
 table.lam td.ok { background: var(--primary); font-weight: 600; text-align: center; color: var(--dark); }
 .tn.pickable { cursor: pointer; } .tn.pickable:hover { background: var(--inset); }
 .ladder .tr b.g1 { background: var(--g1); } .ladder .tr b.g2 { background: var(--primary); color: var(--dark); }
@@ -521,7 +539,7 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 .top .ttl b { transform: translateY(.068em); } .top .ttl span { transform: translateY(.04em); }
 /* pressing start: the lettering flashes fast, then a cover in the page colour steps in, a tree builds on it, and it steps out */
 .press.go { animation: pressstart .1s steps(1) infinite; }
-.cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #111316; opacity: 0; } /* dark in both themes */
+.cover { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100; background: #121e29; opacity: 0; } /* dark in both themes */
 /* after the opening lines in the middle of the screen, the character is gone at once and the page is there: no fade */
 .guide.center.pop-leave-active { transition: none; }
 /* lights off: the page behind the character goes dark while it speaks from the corner. It sits just under the character and lets clicks through. */
@@ -587,7 +605,7 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 /* as in the reference's dark version: the picture is faint, darkened and without colour */
 .overpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: .7; filter: brightness(.2) grayscale(1); }
 /* always the dark theme, whatever the site is set to: the dark palette is set again on the screen itself */
-.over { color: var(--text); --page: #111316; --surface: #1d2127; --inset: #16191e; --raised: #2b313b; --rule: #3d4552; --code: #000; --text: #fff; --text-2: #b5bdc2; --line: #000; --shade: #000; --accent: #7ee0ff; --sec: #4a5361; --auth: #1f5f78; --der: #157d73; --pub: #fff; --on-pub: #111316; --v1: #1f5f78; --v2: #3d4552; --dim: #7f8894; --muted: #c3cdd3; --locked: #15181c; --locked-text: #8f99a5; --press: rgba(0, 0, 0, .55); --hint: #c3cdd3; --primary: #00c3ff; --primary-hover: #7ee0ff; --ok: #00c3ff; --rev: #0090bd; --dark: #111316; --warn: #fff1a8; --bad: #c81e1e; --g1: #c9f2ff; --g2: #7ee0ff; --g3: #00c3ff; --g4: #0090bd; --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400; --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; --px: 4px; }
+.over { color: var(--text); --page: #08141f; --surface: #121e29; --inset: #0b1621; --raised: #263945; --rule: #414e5a; --code: #000; --text: #fff; --text-2: #c5d0dd; --line: #000; --shade: #000; --accent: #7ee0ff; --sec: #414e5a; --auth: #1f5f78; --der: #466d86; --pub: #fff; --on-pub: #121e29; --v1: #1f5f78; --v2: #33404b; --dim: #747b82; --muted: #c5d0dd; --locked: #08141f; --locked-text: #747b82; --press: rgba(0, 0, 0, .55); --hint: #c5d0dd; --primary: #00c3ff; --primary-hover: #7ee0ff; --ok: #00c3ff; --rev: #0090bd; --dark: #08141f; --warn: #fff1a8; --bad: #c81e1e; --g1: #c9f2ff; --g2: #7ee0ff; --g3: #00c3ff; --g4: #0090bd; --yellow-light: #FFF2B0; --yellow-bright: #FFDF45; --yellow-dark: #B77B00; --yellow-ink: #493400; --bubble-bg: #fff; --bubble-border: #000; --bubble-text: #000; --px: 4px; --way: #00c3ff; --edge: #4d6278; }
 /* on a phone the skull goes above the title */
 @media (max-width: 560px) { .overcard { flex-direction: column-reverse; } .overpic { flex: none; height: 240px; min-height: 0; } .overside { flex: none; padding: 24px 16px; } .overside p { margin-top: 16px; } }
 /* Retry has the focus when the screen opens, so Enter works; it is the only thing there, so no focus ring is drawn */
@@ -657,8 +675,8 @@ h1, .top .ttl { font-family: "Press Start 2P", var(--display); font-weight: 400;
 @media (prefers-reduced-motion: no-preference) { .hexline .digs.lit { animation: litup 1.1s ease-in-out; } }
 /* home, on a phone: the "powered by" line is smaller */
 @media (max-width: 560px) {
-  .by { font-size: .62rem; gap: 7px; }
-  .by img { height: 15px; } .by img.bs { height: 32px; }
+  .by { font-size: .75rem; line-height: 1.35; gap: 7px; }
+  .by img { height: 15px; } .by img.bs { height: 19px; }
 }
 /* words circumscribed over more than one line: the boxes are drawn by the script, one per line (see steps.js) */
 .circ[data-split]::before, .circ[data-split]::after { display: none; }
@@ -707,6 +725,7 @@ table.lam.calls:not(.fixed) td:not(.ix):not(.bitv) { min-width: 306px; } /* H( a
 @supports not selector(::-webkit-scrollbar) { :root[data-theme="light"] .lamwrap.scroll, :root[data-theme="mint-light"] .lamwrap.scroll { scrollbar-color: var(--line) var(--inset); } }
 /* Winternitz public key, first row: the chain being walked. 15 marks along the bottom of the cell, one per hash done. */
 table.lam td.hopcell { position: relative; padding-bottom: 8px; }
+table.lam th { z-index: 1; } /* the header stays over those cells while the table scrolls under it */
 .hops { position: absolute; left: 8px; right: 8px; bottom: 2px; height: 4px; display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; }
 .hops i { background: var(--inset); }
 /* on a highlighted (or wrong) cell the marks would not show in blue: unlit ones are a darker shade of the cell, lit ones dark */
@@ -731,3 +750,54 @@ table.lam td.bad .hops i.on { background: #fff; }
   .hexline.stats dt { color: var(--text-2); font-size: .78rem; }
   .hexline.stats dt::after { content: ""; }
 }
+.nb { white-space: nowrap; }
+
+/* ---- One meaning per fill, in every picture ----
+   The quiet blue (sib): the value is in the signature, or in the proof. The bright blue (calc): worked out from it. */
+.tn.calc { background: var(--primary); color: var(--dark); }
+
+@media (max-width: 560px) {
+  .forest .tree.mini .tn[data-l="0"] { width: 7px; } .forest .tree.mini .tn[data-l="0"].choice { width: 10px; height: 26px; font-size: .6rem; line-height: 26px; } }
+.barrow h3 span { white-space: nowrap; }
+
+.ways, .hpath { align-self: stretch; display: flex; flex-direction: column; min-width: 0; }
+.hlink path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.bitrow button.bit { font: .8rem/22px var(--mono); width: 26px; padding: 0; border: 1.5px solid var(--line); box-shadow: 2px 2px 0 var(--shade); cursor: pointer; }
+.bitrow button.bit:hover { background: var(--primary-hover); }
+/* The hypertree's path (see HyperPath.vue) */
+.hpath .off, .ways .off { visibility: hidden; }
+.hlink { display: block; width: 100%; height: 30px; margin-top: 4px; }
+.hlink path { stroke: var(--rule); stroke-dasharray: 6 4; } .hlink.on path { stroke: var(--way); stroke-width: 4; }
+.hforest { align-self: center; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; margin: 2px; font: 600 .8rem/20px var(--mono); background: var(--raised); box-shadow: 0 0 0 2px var(--line); }
+.hforest i { width: 0; height: 0; border: 5px solid transparent; border-bottom: 10px solid var(--primary); border-top: 0; } .hforest b { margin-left: 6px; font-weight: 600; }
+/* SHRINCS: the two sides of its public key (see TwoWays.vue) */
+.sides { display: grid; grid-template-columns: 1fr 1fr; }
+.sides > div { display: flex; flex-direction: column; align-items: center; min-width: 0; font: .74rem/1.5 var(--mono); transition: opacity .3s; }
+.sides svg { width: 100%; max-width: 230px; height: auto; margin: 4px 0 6px; }
+.sides svg path { fill: none; stroke: var(--edge); stroke-width: 1.5; shape-rendering: crispEdges; } .sides svg path.dash { stroke-dasharray: 4 3; }
+.sides svg rect { fill: var(--raised); stroke: var(--line); stroke-width: 1.5; } .sides svg rect.leaf { fill: var(--sec); }
+.sides svg rect.on, .sides svg path.tri.on { fill: var(--primary); } .sides svg path.dash.on, .sides svg path.way { stroke: var(--way); stroke-width: 2.5; }
+.sides .faded { opacity: .3; }
+
+.wroot { padding: 0 4px; } .wroot.on, .pkr.hit { background: var(--primary); color: var(--dark); }
+.sides .sz { font-weight: 600; }
+.wayrow { display: flex; flex-wrap: wrap; gap: 12px; }
+.leantree button.tn { cursor: pointer; } .leantree button.tn:not(.rev):hover { background: var(--inset); }
+@media (max-width: 560px) { .leantree .tn { min-width: 44px; padding: 0 3px; font-size: .72rem; } }
+.sides svg path.tri { fill: var(--sec); }
+
+/* The pieces of those labels: each opens and closes by its width, so what is beside it slides */
+.pc { display: inline-block; vertical-align: top; white-space: pre; overflow: hidden; width: 0; opacity: 0; transition: width .45s ease-in-out, opacity .35s; }
+.pc.in { opacity: 1; } .pc.in.blank { color: transparent; transition: width .45s ease-in-out; }
+.floatchip.trip { z-index: 36; padding: 0; border: 0; box-shadow: none; background: none; transition: left .65s ease-in-out, top .65s ease-in-out, color .65s; }
+
+/* FORS: the 12 bits over the four trees, in their groups of 3 */
+.bitrow.groups { gap: 6px 12px; align-self: center; } .bgrp { display: inline-flex; gap: 2px; font: .8rem/22px var(--mono); } .bitrow.groups button.bit { width: 22px; background: var(--raised); color: var(--text); }
+.bitrow.groups button.bit:hover { background: var(--primary-hover); color: var(--dark); }
+.forest .fl i { font-style: normal; } .forest .fl .blank { visibility: hidden; } .forest .fl span { white-space: pre; }
+/* SHRINCS: both shapes of the tree stand in the same room, at the same scale */
+.shape { align-self: stretch; min-height: 348px; } .even .tn { min-width: 0; }
+@media (max-width: 560px) { .even .tn { padding: 0 2px; font-size: .64rem; } }
+/* the ends of a one-time key's chains */
+.ends { align-self: stretch; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ends span { font: .72rem/22px var(--mono); text-align: center; background: var(--raised); border: 1.5px solid var(--line); }

@@ -12,8 +12,8 @@ import Slh from './schemes/Slh.vue'
 import Shrincs from './schemes/Shrincs.vue'
 import Taproot from './schemes/Taproot.vue'
 import Sizes from './schemes/Sizes.vue'
-import logoOnDark from './assets/blockstream-dark.png'
-import logoOnLight from './assets/blockstream-light.png'
+import logoOnDark from './assets/blockstream-on-dark.svg'
+import logoOnLight from './assets/blockstream-on-light.svg'
 import vinteumOnDark from './assets/vinteum-light.svg'
 import vinteumOnLight from './assets/vinteum-dark.svg'
 import { theme } from './theme.js'
@@ -91,7 +91,7 @@ provide('msg', msg)
     <h1>SHRINCS<span class="h1sub">one building block at a time</span></h1>
     <p class="by">
       <span>an educational project supported by</span>
-      <a href="https://blockstream.com" target="_blank" rel="noopener"><img class="bs" :src="logo" alt="Blockstream" width="142" height="48"></a>
+      <a href="https://blockstream.com" target="_blank" rel="noopener"><img class="bs" :src="logo" alt="Blockstream" width="133" height="28"></a>
       <span class="amp">and</span>
       <a href="https://www.vinteum.org" target="_blank" rel="noopener"><img :src="vinteum" alt="Vinteum" width="120" height="22"></a>
     </p>
@@ -125,7 +125,7 @@ provide('msg', msg)
     <footer>
       <p class="pby">
         <span>an educational project supported by</span>
-        <a href="https://blockstream.com" target="_blank" rel="noopener"><img :src="logo" alt="Blockstream" width="95" height="32"></a>
+        <a href="https://blockstream.com" target="_blank" rel="noopener"><img :src="logo" alt="Blockstream" width="95" height="20"></a>
         <span class="amp">and</span>
         <a href="https://www.vinteum.org" target="_blank" rel="noopener"><img :src="vinteum" alt="Vinteum" width="87" height="16"></a>
       </p>
